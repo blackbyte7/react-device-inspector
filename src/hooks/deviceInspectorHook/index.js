@@ -42,6 +42,8 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         highContrast: false,
         reducedMotion: false,
         screenReader: false,
+        textSize: null,
+        contrastPreference: null,
     });
     const [darkModePreference, setDarkModePreference] = useState(false);
     const [languagePreference, setLanguagePreference] = useState(navigator.language);
@@ -51,8 +53,8 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
     // Function to parse user agent string and extract browser information
     const parseBrowserInfo = useCallback(() => {
         const userAgent = navigator.userAgent;
-        const browserName = (userAgent.match(/(chrome|firefox|safari|opera|msie|trident(?=\/))\/?\s*(\d+)/i) || [])[1];
-        const browserVersion = (userAgent.match(/(chrome|firefox|safari|opera|msie|trident(?=\/))\/?\s*(\d+)/i) || [])[2];
+        const browserName = (userAgent.match(/(chrome|firefox|safari|opera|msie|trident|edge)\/?\s*(\d+)/i) || [])[1];
+        const browserVersion = (userAgent.match(/(chrome|firefox|safari|opera|msie|trident|edge)\/?\s*(\d+)/i) || [])[2];
         const os = (userAgent.match(/(mac|win|linux|android|ios)/i) || [])[0];
         const osVersion = (userAgent.match(/(mac|win|linux|android|ios)\s*(\d+)/i) || [])[2];
 
@@ -120,6 +122,24 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         }));
     }, []);
 
+    // Function to handle text size preference change
+    const handleTextSizeChange = useCallback(() => {
+        const textSize = window.getComputedStyle(document.documentElement).getPropertyValue('font-size');
+        setAccessibilityFeatures((prevFeatures) => ({
+            ...prevFeatures,
+            textSize,
+        }));
+    }, []);
+
+    // Function to handle contrast preference change
+    const handleContrastPreferenceChange = useCallback(() => {
+        const contrastPreference = window.matchMedia('(prefers-contrast: more)').matches ? 'more' : 'less';
+        setAccessibilityFeatures((prevFeatures) => ({
+            ...prevFeatures,
+            contrastPreference,
+        }));
+    }, []);
+
     // Use an effect to fetch browser/device information and update state
     useEffect(() => {
         // Parse browser info and detect device type
@@ -137,14 +157,16 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
 
         // Fetch battery information if requested and supported
         if (options.batteryInfo && navigator.getBattery) {
-            navigator.getBattery().then((battery) => {
-                setBatteryInfo({
-                    level: battery.level,
-                    charging: battery.charging,
+            navigator.getBattery()
+                .then((battery) => {
+                    setBatteryInfo({
+                        level: battery.level,
+                        charging: battery.charging,
+                    });
+                })
+                .catch((error) => {
+                    console.error('Error getting battery information:', error);
                 });
-            }).catch((error) => {
-                console.error('Error getting battery information:', error);
-            });
         }
 
         // Fetch location information if requested and supported
@@ -203,6 +225,13 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
             window.speechSynthesis.addEventListener('voiceschanged', handleScreenReaderChange);
         }
 
+        // Add event listener for text size preference change
+        window.addEventListener('resize', handleTextSizeChange);
+
+        // Add event listener for contrast preference change
+        const contrastQuery = window.matchMedia('(prefers-contrast: more)');
+        contrastQuery.addEventListener('change', handleContrastPreferenceChange);
+
         // Clean up event listeners when the component is unmounted
         return () => {
             window.removeEventListener('resize', debouncedResize);
@@ -210,8 +239,10 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
             darkModeQuery.removeEventListener('change', handleDarkModeChange);
             window.navigator.removeEventListener('languagechange', handleLanguageChange);
             window.speechSynthesis.removeEventListener('voiceschanged', handleScreenReaderChange);
+            window.removeEventListener('resize', handleTextSizeChange);
+            contrastQuery.removeEventListener('change', handleContrastPreferenceChange);
         };
-    }, [handleResize, handleDarkModeChange, handleLanguageChange, handleScreenReaderChange]);
+    }, [handleResize, handleDarkModeChange, handleLanguageChange, handleScreenReaderChange, handleTextSizeChange, handleContrastPreferenceChange]);
 
     // Provide the browser/device information to child components
     return (
