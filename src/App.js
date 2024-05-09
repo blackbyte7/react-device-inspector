@@ -8,9 +8,13 @@ const MyComponent = () => {
 
     return (
         <div>
-            <p>Browser: {browserInfo.name} {browserInfo.version}</p>
-            <p>Device Type: {deviceType}</p>
-            <p>Screen Size: {screenInfo.width}x{screenInfo.height}</p>
+            {browserInfo ? (
+                <p>Browser: {browserInfo.name} {browserInfo.version}</p>
+            ) : (
+                <p>Loading browser information...</p>
+            )}
+            <p>Device Type: {deviceType || 'Unknown'}</p>
+            <p>Screen Size: {(screenInfo.width || 0) + 'x' + (screenInfo.height || 0)}</p>
         </div>
     );
 };
