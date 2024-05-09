@@ -1,70 +1,90 @@
-# Getting Started with Create React App
+# React Device Inspector
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+React Device Inspector is a powerful and versatile React hook that provides developers with comprehensive insights into user devices and browser settings. It offers a wide range of information, including browser details, device orientation, screen dimensions, online status, accessibility features, dark mode preference, language preference, battery status, and location information.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- Browser Information: Detects the user's browser name, version, operating system, and OS version.
+- Device Type: Identifies the user's device type (e.g., Android, iOS, Windows, Mac, Linux).
+- Screen Information: Provides the screen width, height, and pixel ratio.
+- Online Status: Determines whether the user is currently online or offline.
+- Accessibility Features: Detects various accessibility settings, such as high contrast mode, reduced motion preference, screen reader usage, preferred text size, and contrast preference.
+- Dark Mode Preference: Detects if the user has enabled dark mode in their browser or operating system.
+- Language Preference: Retrieves the user's preferred language setting.
+- Battery Status: Provides information about the device's battery level and charging status (if supported by the browser).
+- Location Information: Retrieves the user's geographical location (if permission is granted).
 
-### `npm start`
+## Installation
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+To install React Device Inspector, run the following command:
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```bash
+npm install react-device-inspector
+```
 
-### `npm test`
+## Usage
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+1. Import the `BrowserDeviceInfoProvider` and `useBrowserDeviceInfo` from the package:
 
-### `npm run build`
+```jsx
+import { BrowserDeviceInfoProvider, useBrowserDeviceInfo } from 'react-device-inspector';
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+2. Wrap your application or the desired component tree with the `BrowserDeviceInfoProvider`:
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```jsx
+const App = () => {
+  return (
+    <BrowserDeviceInfoProvider>
+      {/* Your application components */}
+    </BrowserDeviceInfoProvider>
+  );
+};
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+3. Use the `useBrowserDeviceInfo` hook in any component that needs access to the device and browser information:
 
-### `npm run eject`
+```jsx
+const MyComponent = () => {
+  const { browserInfo, deviceType, screenInfo } = useBrowserDeviceInfo();
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+  return (
+    <div>
+      {browserInfo ? (
+        <p>Browser: {browserInfo.name} {browserInfo.version}</p>
+      ) : (
+        <p>Loading browser information...</p>
+      )}
+      <p>Device Type: {deviceType || 'Unknown'}</p>
+      <p>Screen Size: {(screenInfo.width || 0) + 'x' + (screenInfo.height || 0)}</p>
+    </div>
+  );
+};
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Configuration
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+React Device Inspector accepts an optional `options` object as a prop to the `BrowserDeviceInfoProvider`. The available options are:
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+- `batteryInfo` (boolean): Set to `true` to retrieve battery information. Default is `false`.
+- `locationInfo` (boolean): Set to `true` to retrieve location information. Default is `false`.
 
-## Learn More
+Example:
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+```jsx
+<BrowserDeviceInfoProvider options={{ batteryInfo: true, locationInfo: true }}>
+  {/* Your application components */}
+</BrowserDeviceInfoProvider>
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Browser Support
 
-### Code Splitting
+React Device Inspector aims to support a wide range of browsers, including modern versions of Chrome, Firefox, Safari, Opera, and Edge. However, please note that certain features may have limited support in some browsers. The hook is designed to gracefully handle unsupported features and provide fallback values when necessary.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## Contributing
 
-### Analyzing the Bundle Size
+Contributions are welcome! If you encounter any issues, have suggestions for improvements, or would like to add new features, please open an issue or submit a pull request on the GitHub repository.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## License
 
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+React Device Inspector is open-source software licensed under the [MIT License](https://opensource.org/licenses/MIT).
