@@ -15,15 +15,6 @@ export const useBrowserDeviceInfo = () => {
 
 // Provider component to wrap around components that need access to browser device information
 export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
-    // Return an empty context if running in a non-browser environment (e.g. server-side rendering)
-    if (typeof window === 'undefined') {
-        return (
-            <BrowserDeviceInfoContext.Provider value={{}}>
-                {children}
-            </BrowserDeviceInfoContext.Provider>
-        );
-    }
-
     // Initialize state for various browser/device information
     const [browserInfo, setBrowserInfo] = useState(null);
     const [deviceOrientation, setDeviceOrientation] = useState({
@@ -33,11 +24,11 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
     });
     const [deviceType, setDeviceType] = useState(null);
     const [screenInfo, setScreenInfo] = useState({
-        width: window.innerWidth,
-        height: window.innerHeight,
-        pixelRatio: window.devicePixelRatio,
+        width: typeof window !== 'undefined' ? window.innerWidth : null,
+        height: typeof window !== 'undefined' ? window.innerHeight : null,
+        pixelRatio: typeof window !== 'undefined' ? window.devicePixelRatio : null,
     });
-    const [onlineStatus, setOnlineStatus] = useState(navigator.onLine);
+    const [onlineStatus, setOnlineStatus] = useState(typeof navigator !== 'undefined' ? navigator.onLine : null);
     const [accessibilityFeatures, setAccessibilityFeatures] = useState({
         highContrast: false,
         reducedMotion: false,
@@ -46,12 +37,14 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         contrastPreference: null,
     });
     const [darkModePreference, setDarkModePreference] = useState(false);
-    const [languagePreference, setLanguagePreference] = useState(navigator.language);
+    const [languagePreference, setLanguagePreference] = useState(typeof navigator !== 'undefined' ? navigator.language : null);
     const [batteryInfo, setBatteryInfo] = useState({});
     const [locationInfo, setLocationInfo] = useState({});
 
     // Function to parse user agent string and extract browser information
     const parseBrowserInfo = useCallback(() => {
+        if (typeof navigator === 'undefined') return;
+
         const userAgent = navigator.userAgent;
         const browserName = (userAgent.match(/(chrome|firefox|safari|opera|msie|trident|edge)\/?\s*(\d+)/i) || [])[1];
         const browserVersion = (userAgent.match(/(chrome|firefox|safari|opera|msie|trident|edge)\/?\s*(\d+)/i) || [])[2];
@@ -68,6 +61,8 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
 
     // Function to detect device type based on user agent string
     const detectDeviceType = useCallback(() => {
+        if (typeof navigator === 'undefined') return;
+
         const userAgent = navigator.userAgent;
         if (/android/i.test(userAgent)) {
             setDeviceType('Android');
@@ -156,17 +151,21 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         }
 
         // Fetch battery information if requested and supported
-        if (options.batteryInfo && navigator.getBattery) {
-            navigator.getBattery()
-                .then((battery) => {
-                    setBatteryInfo({
-                        level: battery.level,
-                        charging: battery.charging,
+        if (options.batteryInfo && 'getBattery' in navigator) {
+            try {
+                navigator.getBattery()
+                    .then((battery) => {
+                        setBatteryInfo({
+                            level: battery.level,
+                            charging: battery.charging,
+                        });
+                    })
+                    .catch((error) => {
+                        console.error('Error getting battery information:', error);
                     });
-                })
-                .catch((error) => {
-                    console.error('Error getting battery information:', error);
-                });
+            } catch (error) {
+                console.error('Battery Status API not supported:', error);
+            }
         }
 
         // Fetch location information if requested and supported
@@ -218,7 +217,8 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         darkModeQuery.addEventListener('change', handleDarkModeChange);
 
         // Add event listener for language preference change
-        window.navigator.addEventListener('languagechange', handleLanguageChange);
+        window.ononline = handleLanguageChange;
+        window.onoffline = handleLanguageChange;
 
         // Add event listener for screen reader status change
         if ('speechSynthesis' in window) {
@@ -237,12 +237,22 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
             window.removeEventListener('resize', debouncedResize);
             window.removeEventListener('orientationchange', debouncedResize);
             darkModeQuery.removeEventListener('change', handleDarkModeChange);
-            window.navigator.removeEventListener('languagechange', handleLanguageChange);
+            window.ononline = null;
+            window.onoffline = null;
             window.speechSynthesis.removeEventListener('voiceschanged', handleScreenReaderChange);
             window.removeEventListener('resize', handleTextSizeChange);
             contrastQuery.removeEventListener('change', handleContrastPreferenceChange);
         };
     }, [handleResize, handleDarkModeChange, handleLanguageChange, handleScreenReaderChange, handleTextSizeChange, handleContrastPreferenceChange]);
+
+    // Return an empty context if running in a non-browser environment (e.g. server-side rendering)
+    if (typeof window === 'undefined') {
+        return (
+            <BrowserDeviceInfoContext.Provider value={{}}>
+                {children}
+            </BrowserDeviceInfoContext.Provider>
+        );
+    }
 
     // Provide the browser/device information to child components
     return (
