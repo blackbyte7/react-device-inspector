@@ -24,13 +24,13 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
     }
 
     // Initialize state for various browser/device information
-    const [browserInfo, setBrowserInfo] = useState({});
+    const [browserInfo, setBrowserInfo] = useState(null);
     const [deviceOrientation, setDeviceOrientation] = useState({
         alpha: null,
         beta: null,
         gamma: null,
     });
-    const [deviceType, setDeviceType] = useState('');
+    const [deviceType, setDeviceType] = useState(null);
     const [screenInfo, setScreenInfo] = useState({
         width: window.innerWidth,
         height: window.innerHeight,
