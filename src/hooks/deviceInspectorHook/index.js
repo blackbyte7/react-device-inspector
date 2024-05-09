@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, useLayoutEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useLayoutEffect, useCallback } from 'react';
+import debounce from 'lodash/debounce';
 
 // Create a context for browser device information
 const BrowserDeviceInfoContext = createContext();
@@ -38,70 +39,101 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
     });
     const [onlineStatus, setOnlineStatus] = useState(navigator.onLine);
     const [accessibilityFeatures, setAccessibilityFeatures] = useState({
-        highContrast: window.matchMedia('(forced-colors: active)').matches,
-        reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-        screenReader: 'speechSynthesis' in window && window.speechSynthesis.speaking,
+        highContrast: false,
+        reducedMotion: false,
+        screenReader: false,
     });
-    const [darkModePreference, setDarkModePreference] = useState(
-        window.matchMedia('(prefers-color-scheme: dark)').matches
-    );
+    const [darkModePreference, setDarkModePreference] = useState(false);
     const [languagePreference, setLanguagePreference] = useState(navigator.language);
     const [batteryInfo, setBatteryInfo] = useState({});
     const [locationInfo, setLocationInfo] = useState({});
 
+    // Function to parse user agent string and extract browser information
+    const parseBrowserInfo = useCallback(() => {
+        const userAgent = navigator.userAgent;
+        const browserName = (userAgent.match(/(chrome|firefox|safari|opera|msie|trident(?=\/))\/?\s*(\d+)/i) || [])[1];
+        const browserVersion = (userAgent.match(/(chrome|firefox|safari|opera|msie|trident(?=\/))\/?\s*(\d+)/i) || [])[2];
+        const os = (userAgent.match(/(mac|win|linux|android|ios)/i) || [])[0];
+        const osVersion = (userAgent.match(/(mac|win|linux|android|ios)\s*(\d+)/i) || [])[2];
+
+        setBrowserInfo({
+            name: browserName || 'Unknown',
+            version: browserVersion || 'Unknown',
+            os: os || 'Unknown',
+            osVersion: osVersion || 'Unknown',
+        });
+    }, []);
+
+    // Function to detect device type based on user agent string
+    const detectDeviceType = useCallback(() => {
+        const userAgent = navigator.userAgent;
+        if (/android/i.test(userAgent)) {
+            setDeviceType('Android');
+        } else if (/ipad|iphone|ipod/i.test(userAgent)) {
+            setDeviceType('iOS');
+        } else if (/windows/i.test(userAgent)) {
+            setDeviceType('Windows');
+        } else if (/mac/i.test(userAgent)) {
+            setDeviceType('Mac');
+        } else if (/linux/i.test(userAgent)) {
+            setDeviceType('Linux');
+        } else {
+            setDeviceType('Unknown');
+        }
+    }, []);
+
+    // Function to handle online/offline status changes
+    const handleOnlineStatusChange = useCallback(() => {
+        setOnlineStatus(navigator.onLine);
+    }, []);
+
+    // Function to handle device orientation changes
+    const handleOrientationChange = useCallback((event) => {
+        const { alpha, beta, gamma } = event;
+        setDeviceOrientation({ alpha, beta, gamma });
+    }, []);
+
+    // Function to handle screen resize
+    const handleResize = useCallback(() => {
+        setScreenInfo({
+            width: window.innerWidth,
+            height: window.innerHeight,
+            pixelRatio: window.devicePixelRatio,
+        });
+    }, []);
+
+    // Function to handle dark mode preference change
+    const handleDarkModeChange = useCallback((event) => {
+        setDarkModePreference(event.matches);
+    }, []);
+
+    // Function to handle language preference change
+    const handleLanguageChange = useCallback(() => {
+        setLanguagePreference(navigator.language);
+    }, []);
+
+    // Function to handle screen reader status change
+    const handleScreenReaderChange = useCallback(() => {
+        setAccessibilityFeatures((prevFeatures) => ({
+            ...prevFeatures,
+            screenReader: 'speechSynthesis' in window && window.speechSynthesis.speaking,
+        }));
+    }, []);
+
     // Use an effect to fetch browser/device information and update state
     useEffect(() => {
-        // Function to parse user agent string and extract browser information
-        const parseBrowserInfo = () => {
-            const userAgent = navigator.userAgent;
-            const browserName = (userAgent.match(/(chrome|firefox|safari|opera|msie|trident(?=\/))\/?\s*(\d+)/i) || [])[1];
-            const browserVersion = (userAgent.match(/(chrome|firefox|safari|opera|msie|trident(?=\/))\/?\s*(\d+)/i) || [])[2];
-            const os = (userAgent.match(/(mac|win|linux|android|ios)/i) || [])[0];
-            const osVersion = (userAgent.match(/(mac|win|linux|android|ios)\s*(\d+)/i) || [])[2];
-
-            setBrowserInfo({
-                name: browserName,
-                version: browserVersion,
-                os,
-                osVersion,
-            });
-        };
-
-        // Function to detect device type based on user agent string
-        const detectDeviceType = () => {
-            const userAgent = navigator.userAgent;
-            if (/android/i.test(userAgent)) {
-                setDeviceType('Android');
-            } else if (/ipad|iphone|ipod/i.test(userAgent)) {
-                setDeviceType('iOS');
-            } else if (/windows/i.test(userAgent)) {
-                setDeviceType('Windows');
-            } else if (/mac/i.test(userAgent)) {
-                setDeviceType('Mac');
-            } else if (/linux/i.test(userAgent)) {
-                setDeviceType('Linux');
-            } else {
-                setDeviceType('Unknown');
-            }
-        };
-
-        // Function to handle online/offline status changes
-        const handleOnlineStatusChange = () => {
-            setOnlineStatus(navigator.onLine);
-        };
+        // Parse browser info and detect device type
+        parseBrowserInfo();
+        detectDeviceType();
 
         // Add event listeners for online/offline status changes
         window.addEventListener('online', handleOnlineStatusChange);
         window.addEventListener('offline', handleOnlineStatusChange);
 
-        // Function to handle device orientation changes
-        const handleOrientationChange = (event) => {
-            const { alpha, beta, gamma } = event;
-            setDeviceOrientation({ alpha, beta, gamma });
-        };
-
         // Add event listener for device orientation changes
-        window.addEventListener('deviceorientation', handleOrientationChange);
+        if (window.DeviceOrientationEvent) {
+            window.addEventListener('deviceorientation', handleOrientationChange);
+        }
 
         // Fetch battery information if requested and supported
         if (options.batteryInfo && navigator.getBattery) {
@@ -110,6 +142,8 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
                     level: battery.level,
                     charging: battery.charging,
                 });
+            }).catch((error) => {
+                console.error('Error getting battery information:', error);
             });
         }
 
@@ -123,66 +157,61 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
                     });
                 },
                 (error) => {
-                    console.error('Error getting location.', error);
+                    console.error('Error getting location:', error);
                 }
             );
         }
 
-        // Parse browser info and detect device type
-        parseBrowserInfo();
-        detectDeviceType();
-
         // Clean up event listeners when the component is unmounted
         return () => {
-            window.removeEventListener('deviceorientation', handleOrientationChange);
             window.removeEventListener('online', handleOnlineStatusChange);
             window.removeEventListener('offline', handleOnlineStatusChange);
+            window.removeEventListener('deviceorientation', handleOrientationChange);
         };
-    }, [options.batteryInfo, options.locationInfo]);
+    }, [options.batteryInfo, options.locationInfo, parseBrowserInfo, detectDeviceType, handleOnlineStatusChange, handleOrientationChange]);
 
     // Use layout effect to update screen info, dark mode preference, language preference, and accessibility features
     useLayoutEffect(() => {
-        const handleResize = () => {
-            setScreenInfo({
-                width: window.innerWidth,
-                height: window.innerHeight,
-                pixelRatio: window.devicePixelRatio,
-            });
-        };
+        // Check for high contrast mode
+        const mediaQueryList = window.matchMedia('(forced-colors: active)');
+        setAccessibilityFeatures((prevFeatures) => ({
+            ...prevFeatures,
+            highContrast: mediaQueryList.matches,
+        }));
 
-        const handleOrientationChange = () => {
-            handleResize();
-        };
+        // Check for reduced motion preference
+        const motionQueryList = window.matchMedia('(prefers-reduced-motion: reduce)');
+        setAccessibilityFeatures((prevFeatures) => ({
+            ...prevFeatures,
+            reducedMotion: motionQueryList.matches,
+        }));
 
-        const handleDarkModeChange = (event) => {
-            setDarkModePreference(event.matches);
-        };
+        // Add event listeners for screen resize and orientation change
+        const debouncedResize = debounce(handleResize, 200);
+        window.addEventListener('resize', debouncedResize);
+        window.addEventListener('orientationchange', debouncedResize);
 
-        const handleLanguageChange = () => {
-            setLanguagePreference(navigator.language);
-        };
+        // Add event listener for dark mode preference change
+        const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        darkModeQuery.addEventListener('change', handleDarkModeChange);
 
-        const handleVoicesChanged = () => {
-            setAccessibilityFeatures((prevFeatures) => ({
-                ...prevFeatures,
-                screenReader: 'speechSynthesis' in window && window.speechSynthesis.speaking,
-            }));
-        };
-
-        window.addEventListener('resize', handleResize);
-        window.addEventListener('orientationchange', handleOrientationChange);
-        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', handleDarkModeChange);
+        // Add event listener for language preference change
         window.navigator.addEventListener('languagechange', handleLanguageChange);
-        window.speechSynthesis.addEventListener('voiceschanged', handleVoicesChanged);
 
+        // Add event listener for screen reader status change
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.addEventListener('voiceschanged', handleScreenReaderChange);
+        }
+
+        // Clean up event listeners when the component is unmounted
         return () => {
-            window.removeEventListener('resize', handleResize);
-            window.removeEventListener('orientationchange', handleOrientationChange);
-            window.matchMedia('(prefers-color-scheme: dark)').removeEventListener('change', handleDarkModeChange);
+            window.removeEventListener('resize', debouncedResize);
+            window.removeEventListener('orientationchange', debouncedResize);
+            darkModeQuery.removeEventListener('change', handleDarkModeChange);
             window.navigator.removeEventListener('languagechange', handleLanguageChange);
-            window.speechSynthesis.removeEventListener('voiceschanged', handleVoicesChanged);
+            window.speechSynthesis.removeEventListener('voiceschanged', handleScreenReaderChange);
         };
-    }, []);
+    }, [handleResize, handleDarkModeChange, handleLanguageChange, handleScreenReaderChange]);
 
     // Provide the browser/device information to child components
     return (
