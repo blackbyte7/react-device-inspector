@@ -12,6 +12,7 @@ const MyComponent = () => {
         languagePreference,
         batteryInfo,
         locationInfo,
+        featureSupport,
     } = useBrowserDeviceInfo();
 
     return (
@@ -28,12 +29,20 @@ const MyComponent = () => {
             <p>Language: {languagePreference}</p>
             <p>High Contrast: {accessibilityFeatures.highContrast ? 'Enabled' : 'Disabled'}</p>
             <p>Reduced Motion: {accessibilityFeatures.reducedMotion ? 'Enabled' : 'Disabled'}</p>
+            <p>Inverted Colors: {accessibilityFeatures.invertColors ? 'Enabled' : 'Disabled'}</p>
+            <p>Reduced Transparency: {accessibilityFeatures.reducedTransparency ? 'Enabled' : 'Disabled'}</p>
             {batteryInfo.level !== null && (
                 <p>Battery Level: {batteryInfo.level * 100}%</p>
             )}
             {locationInfo.latitude !== null && locationInfo.longitude !== null && (
                 <p>Location: {locationInfo.latitude}, {locationInfo.longitude}</p>
             )}
+            <h3>Feature Support:</h3>
+            <ul>
+                {Object.entries(featureSupport).map(([feature, supported]) => (
+                    <li key={feature}>{feature}: {supported ? 'Supported' : 'Not supported'}</li>
+                ))}
+            </ul>
         </div>
     );
 };

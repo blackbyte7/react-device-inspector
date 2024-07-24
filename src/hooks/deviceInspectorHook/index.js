@@ -1,8 +1,17 @@
 import React, { createContext, useContext, useState, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
 import debounce from 'lodash/debounce';
 
+/**
+ * Context for storing browser and device information.
+ * @type {React.Context}
+ */
 const BrowserDeviceInfoContext = createContext(null);
 
+/**
+ * Custom hook to access browser and device information.
+ * @returns {Object} An object containing various browser and device information.
+ * @throws {Error} If used outside of a BrowserDeviceInfoProvider.
+ */
 export const useBrowserDeviceInfo = () => {
     const context = useContext(BrowserDeviceInfoContext);
     if (!context) {
@@ -11,6 +20,15 @@ export const useBrowserDeviceInfo = () => {
     return context;
 };
 
+/**
+ * Provider component for browser and device information.
+ * @param {Object} props - The component props.
+ * @param {React.ReactNode} props.children - The child components.
+ * @param {Object} [props.options={}] - Configuration options.
+ * @param {boolean} [props.options.batteryInfo=false] - Whether to collect battery information.
+ * @param {boolean} [props.options.locationInfo=false] - Whether to collect location information.
+ * @returns {React.ReactElement} The provider component.
+ */
 export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
     const [browserInfo, setBrowserInfo] = useState(null);
     const [deviceOrientation, setDeviceOrientation] = useState({ alpha: null, beta: null, gamma: null });
@@ -28,12 +46,18 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         textSize: null,
         contrastPreference: null,
         colorBlindMode: null,
+        invertColors: false,
+        reducedTransparency: false,
     });
     const [darkModePreference, setDarkModePreference] = useState(false);
     const [languagePreference, setLanguagePreference] = useState(typeof navigator !== 'undefined' ? navigator.language : null);
     const [batteryInfo, setBatteryInfo] = useState({ level: null, charging: null });
     const [locationInfo, setLocationInfo] = useState({ latitude: null, longitude: null });
+    const [featureSupport, setFeatureSupport] = useState({});
 
+    /**
+     * Parse and set browser and OS information.
+     */
     const parseBrowserInfo = useCallback(() => {
         if (typeof navigator === 'undefined') return;
 
@@ -43,45 +67,47 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         let os = 'Unknown';
         let osVersion = 'Unknown';
 
-        if (userAgent.indexOf("Firefox") > -1) {
+        // Improved browser detection
+        if (userAgent.includes("Firefox")) {
             browserName = "Firefox";
-            browserVersion = userAgent.match(/Firefox\/([0-9.]+)/)[1];
-        } else if (userAgent.indexOf("Opera") > -1 || userAgent.indexOf("OPR") > -1) {
+        } else if (userAgent.includes("Opera") || userAgent.includes("OPR")) {
             browserName = "Opera";
-            browserVersion = userAgent.match(/(?:Opera|OPR)\/([0-9.]+)/)[1];
-        } else if (userAgent.indexOf("Trident") > -1) {
+        } else if (userAgent.includes("Trident")) {
             browserName = "Internet Explorer";
-            browserVersion = userAgent.match(/rv:([0-9.]+)/)[1];
-        } else if (userAgent.indexOf("Edge") > -1) {
+        } else if (userAgent.includes("Edge")) {
             browserName = "Edge";
-            browserVersion = userAgent.match(/Edge\/([0-9.]+)/)[1];
-        } else if (userAgent.indexOf("Chrome") > -1) {
+        } else if (userAgent.includes("Chrome")) {
             browserName = "Chrome";
-            browserVersion = userAgent.match(/Chrome\/([0-9.]+)/)[1];
-        } else if (userAgent.indexOf("Safari") > -1) {
+        } else if (userAgent.includes("Safari")) {
             browserName = "Safari";
-            browserVersion = userAgent.match(/Version\/([0-9.]+)/)[1];
         }
 
-        if (userAgent.indexOf("Win") > -1) {
+        // Improved OS detection
+        if (userAgent.includes("Win")) {
             os = "Windows";
-            osVersion = userAgent.match(/Windows NT ([0-9.]+)/)[1];
-        } else if (userAgent.indexOf("Mac") > -1) {
+        } else if (userAgent.includes("Mac")) {
             os = "MacOS";
-            osVersion = userAgent.match(/Mac OS X ([0-9_]+)/)[1].replace(/_/g, '.');
-        } else if (userAgent.indexOf("Linux") > -1) {
+        } else if (userAgent.includes("Linux")) {
             os = "Linux";
-        } else if (userAgent.indexOf("Android") > -1) {
+        } else if (userAgent.includes("Android")) {
             os = "Android";
-            osVersion = userAgent.match(/Android ([0-9.]+)/)[1];
-        } else if (userAgent.indexOf("iOS") > -1) {
+        } else if (userAgent.includes("like Mac")) {
             os = "iOS";
-            osVersion = userAgent.match(/OS ([0-9_]+)/)[1].replace(/_/g, '.');
         }
+
+        // Extract versions
+        const versionMatch = userAgent.match(new RegExp(`${browserName}\\/([0-9.]+)`));
+        if (versionMatch) browserVersion = versionMatch[1];
+
+        const osVersionMatch = userAgent.match(/(Windows NT|Mac OS X|Android|CPU OS) ([0-9._]+)/);
+        if (osVersionMatch) osVersion = osVersionMatch[2].replace(/_/g, '.');
 
         setBrowserInfo({ name: browserName, version: browserVersion, os, osVersion });
     }, []);
 
+    /**
+     * Detect and set the device type.
+     */
     const detectDeviceType = useCallback(() => {
         if (typeof navigator === 'undefined') return;
 
@@ -95,10 +121,17 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         }
     }, []);
 
+    /**
+     * Handle changes in online status.
+     */
     const handleOnlineStatusChange = useCallback(() => {
         setOnlineStatus(navigator.onLine);
     }, []);
 
+    /**
+     * Handle changes in device orientation.
+     * @param {DeviceOrientationEvent} event - The orientation change event.
+     */
     const handleOrientationChange = useCallback((event) => {
         setDeviceOrientation({
             alpha: event.alpha,
@@ -107,6 +140,9 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         });
     }, []);
 
+    /**
+     * Handle changes in screen size.
+     */
     const handleResize = useCallback(() => {
         setScreenInfo({
             width: window.innerWidth,
@@ -115,14 +151,24 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         });
     }, []);
 
+    /**
+     * Handle changes in dark mode preference.
+     * @param {MediaQueryListEvent} event - The media query change event.
+     */
     const handleDarkModeChange = useCallback((event) => {
         setDarkModePreference(event.matches);
     }, []);
 
+    /**
+     * Handle changes in language preference.
+     */
     const handleLanguageChange = useCallback(() => {
         setLanguagePreference(navigator.language);
     }, []);
 
+    /**
+     * Handle changes in accessibility features.
+     */
     const handleAccessibilityFeaturesChange = useCallback(() => {
         setAccessibilityFeatures((prevFeatures) => ({
             ...prevFeatures,
@@ -132,12 +178,32 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
             textSize: window.getComputedStyle(document.documentElement).getPropertyValue('font-size'),
             contrastPreference: window.matchMedia('(prefers-contrast: more)').matches ? 'more' : 'less',
             colorBlindMode: window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark',
+            invertColors: window.matchMedia('(inverted-colors: inverted)').matches,
+            reducedTransparency: window.matchMedia('(prefers-reduced-transparency: reduce)').matches,
         }));
+    }, []);
+
+    /**
+     * Detect supported features.
+     */
+    const detectFeatures = useCallback(() => {
+        setFeatureSupport({
+            webGL: !!window.WebGLRenderingContext,
+            webWorkers: !!window.Worker,
+            localStorage: !!window.localStorage,
+            sessionStorage: !!window.sessionStorage,
+            geolocation: 'geolocation' in navigator,
+            webSockets: 'WebSocket' in window,
+            webRTC: 'RTCPeerConnection' in window,
+            touchEvents: 'ontouchstart' in window,
+            clipboard: navigator.clipboard !== undefined,
+        });
     }, []);
 
     useEffect(() => {
         parseBrowserInfo();
         detectDeviceType();
+        detectFeatures();
 
         window.addEventListener('online', handleOnlineStatusChange);
         window.addEventListener('offline', handleOnlineStatusChange);
@@ -148,18 +214,16 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
 
         if (options.batteryInfo && 'getBattery' in navigator) {
             navigator.getBattery().then((battery) => {
-                setBatteryInfo({
-                    level: battery.level,
-                    charging: battery.charging,
-                });
+                const updateBatteryInfo = () => {
+                    setBatteryInfo({
+                        level: battery.level,
+                        charging: battery.charging,
+                    });
+                };
 
-                battery.addEventListener('levelchange', () => {
-                    setBatteryInfo((prev) => ({ ...prev, level: battery.level }));
-                });
-
-                battery.addEventListener('chargingchange', () => {
-                    setBatteryInfo((prev) => ({ ...prev, charging: battery.charging }));
-                });
+                updateBatteryInfo();
+                battery.addEventListener('levelchange', updateBatteryInfo);
+                battery.addEventListener('chargingchange', updateBatteryInfo);
             });
         }
 
@@ -182,7 +246,7 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
             window.removeEventListener('offline', handleOnlineStatusChange);
             window.removeEventListener('deviceorientation', handleOrientationChange);
         };
-    }, [options.batteryInfo, options.locationInfo, parseBrowserInfo, detectDeviceType, handleOnlineStatusChange, handleOrientationChange]);
+    }, [options.batteryInfo, options.locationInfo, parseBrowserInfo, detectDeviceType, handleOnlineStatusChange, handleOrientationChange, detectFeatures]);
 
     useLayoutEffect(() => {
         const debouncedResize = debounce(handleResize, 200);
@@ -217,6 +281,7 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         languagePreference,
         batteryInfo,
         locationInfo,
+        featureSupport,
     }), [
         browserInfo,
         deviceOrientation,
@@ -228,6 +293,7 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         languagePreference,
         batteryInfo,
         locationInfo,
+        featureSupport,
     ]);
 
     return (
