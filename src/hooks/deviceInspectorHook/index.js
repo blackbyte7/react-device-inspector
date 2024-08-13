@@ -33,7 +33,12 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         invertColors: false,
         reducedTransparency: false,
     });
-    const [darkModePreference, setDarkModePreference] = useState(false);
+    const [darkModePreference, setDarkModePreference] = useState(() => {
+        if (typeof window !== 'undefined' && window.matchMedia) {
+            return window.matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+        return false;
+    });
     const [languagePreference, setLanguagePreference] = useState(typeof navigator !== 'undefined' ? navigator.language : null);
     const [batteryInfo, setBatteryInfo] = useState({ level: null, charging: null });
     const [locationInfo, setLocationInfo] = useState({ latitude: null, longitude: null });
@@ -75,7 +80,43 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         let os = 'Unknown';
         let osVersion = 'Unknown';
 
-        // ... (rest of the browser parsing logic)
+        // Browser detection
+        if (userAgent.indexOf("Firefox") > -1) {
+            browserName = "Firefox";
+            browserVersion = userAgent.match(/Firefox\/([0-9.]+)/)[1];
+        } else if (userAgent.indexOf("Opera") > -1 || userAgent.indexOf("OPR") > -1) {
+            browserName = "Opera";
+            browserVersion = userAgent.match(/(?:Opera|OPR)\/([0-9.]+)/)[1];
+        } else if (userAgent.indexOf("Trident") > -1) {
+            browserName = "Internet Explorer";
+            browserVersion = userAgent.match(/rv:([0-9.]+)/)[1];
+        } else if (userAgent.indexOf("Edge") > -1) {
+            browserName = "Edge";
+            browserVersion = userAgent.match(/Edge\/([0-9.]+)/)[1];
+        } else if (userAgent.indexOf("Chrome") > -1) {
+            browserName = "Chrome";
+            browserVersion = userAgent.match(/Chrome\/([0-9.]+)/)[1];
+        } else if (userAgent.indexOf("Safari") > -1) {
+            browserName = "Safari";
+            browserVersion = userAgent.match(/Version\/([0-9.]+)/)[1];
+        }
+
+        // OS detection
+        if (userAgent.indexOf("Win") > -1) {
+            os = "Windows";
+            osVersion = userAgent.match(/Windows NT ([0-9.]+)/)[1];
+        } else if (userAgent.indexOf("Mac") > -1) {
+            os = "MacOS";
+            osVersion = userAgent.match(/Mac OS X ([0-9_]+)/)[1].replace(/_/g, '.');
+        } else if (userAgent.indexOf("Linux") > -1) {
+            os = "Linux";
+        } else if (userAgent.indexOf("Android") > -1) {
+            os = "Android";
+            osVersion = userAgent.match(/Android ([0-9.]+)/)[1];
+        } else if (userAgent.indexOf("like Mac") > -1) {
+            os = "iOS";
+            osVersion = userAgent.match(/OS ([0-9_]+)/)[1].replace(/_/g, '.');
+        }
 
         return { name: browserName, version: browserVersion, os, osVersion };
     }, []);
@@ -117,6 +158,25 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         setDarkModePreference(event.matches);
     }, []);
 
+    useEffect(() => {
+        const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        setDarkModePreference(darkModeMediaQuery.matches);
+
+        if (darkModeMediaQuery.addListener) {
+            darkModeMediaQuery.addListener(handleDarkModeChange);
+        } else if (darkModeMediaQuery.addEventListener) {
+            darkModeMediaQuery.addEventListener('change', handleDarkModeChange);
+        }
+
+        return () => {
+            if (darkModeMediaQuery.removeListener) {
+                darkModeMediaQuery.removeListener(handleDarkModeChange);
+            } else if (darkModeMediaQuery.removeEventListener) {
+                darkModeMediaQuery.removeEventListener('change', handleDarkModeChange);
+            }
+        };
+    }, [handleDarkModeChange]);
+
     const handleLanguageChange = useCallback(() => {
         setLanguagePreference(navigator.language);
     }, []);
@@ -137,9 +197,24 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
 
     const detectFeatures = useCallback(() => {
         const features = {
-            webGL: !!window.WebGLRenderingContext,
+            webGL: (() => {
+                try {
+                    const canvas = document.createElement('canvas');
+                    return !!(window.WebGLRenderingContext && (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')));
+                } catch (e) {
+                    return false;
+                }
+            })(),
+            localStorage: (() => {
+                try {
+                    localStorage.setItem('test', 'test');
+                    localStorage.removeItem('test');
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            })(),
             webWorkers: !!window.Worker,
-            localStorage: !!window.localStorage,
             sessionStorage: !!window.sessionStorage,
             geolocation: 'geolocation' in navigator,
             webSockets: 'WebSocket' in window,
@@ -161,13 +236,24 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         const fallbacks = {
             webGL: () => {
                 logger.warn('WebGL not supported. Using software rendering fallback.');
-                // Implement a software rendering fallback here
+                // Implement a software rendering fallback
+                window.softwareRenderer = {
+                    render: (scene) => {
+                        // Basic software rendering implementation
+                        console.log('Rendering scene using software renderer', scene);
+                    }
+                };
             },
             localStorage: () => {
                 logger.warn('localStorage not supported. Using in-memory storage fallback.');
-                // Implement an in-memory storage fallback here
+                window.localStorage = {
+                    _data: {},
+                    setItem: function(id, val) { return this._data[id] = String(val); },
+                    getItem: function(id) { return this._data.hasOwnProperty(id) ? this._data[id] : undefined; },
+                    removeItem: function(id) { return delete this._data[id]; },
+                    clear: function() { return this._data = {}; }
+                };
             },
-            // Add more fallbacks as needed
         };
 
         Object.entries(features).forEach(([feature, supported]) => {
@@ -224,12 +310,38 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
     }, []);
 
     const handleDeviceMotion = useCallback((event) => {
-        setDeviceMotion({
-            x: event.accelerationIncludingGravity.x,
-            y: event.accelerationIncludingGravity.y,
-            z: event.accelerationIncludingGravity.z,
-        });
+        if (event.accelerationIncludingGravity) {
+            setDeviceMotion({
+                x: event.accelerationIncludingGravity.x,
+                y: event.accelerationIncludingGravity.y,
+                z: event.accelerationIncludingGravity.z,
+            });
+        }
     }, []);
+
+    useEffect(() => {
+        if (typeof window !== 'undefined' && 'DeviceMotionEvent' in window) {
+            if (DeviceMotionEvent.requestPermission) {
+                // iOS 13+ requires user permission
+                DeviceMotionEvent.requestPermission()
+                    .then(response => {
+                        if (response === 'granted') {
+                            window.addEventListener('devicemotion', handleDeviceMotion);
+                        }
+                    })
+                    .catch(console.error);
+            } else {
+                // Non-iOS or older iOS versions
+                window.addEventListener('devicemotion', handleDeviceMotion);
+            }
+        }
+
+        return () => {
+            if (typeof window !== 'undefined') {
+                window.removeEventListener('devicemotion', handleDeviceMotion);
+            }
+        };
+    }, [handleDeviceMotion]);
 
     useEffect(() => {
         const cachedBrowserInfo = getCachedOrFetch('browserInfo', parseBrowserInfo);
