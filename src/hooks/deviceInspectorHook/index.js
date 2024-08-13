@@ -48,6 +48,14 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
     const [cookieUsage, setCookieUsage] = useState(null);
     const [storageUsage, setStorageUsage] = useState(null);
     const [deviceMotion, setDeviceMotion] = useState({ x: null, y: null, z: null });
+    const [deviceFingerprint, setDeviceFingerprint] = useState(null);
+    const [colorGamut, setColorGamut] = useState(null);
+    const [memoryUsage, setMemoryUsage] = useState(null);
+    const [analyticsData, setAnalyticsData] = useState({ pageViews: 0 });
+    const [vibrationSupport, setVibrationSupport] = useState(false);
+    const [screenOrientation, setScreenOrientation] = useState(null);
+    const [pushNotificationSupport, setPushNotificationSupport] = useState(false);
+    const [performanceData, setPerformanceData] = useState({});
 
     const cache = useRef({});
     const throttleTimers = useRef({});
@@ -80,7 +88,6 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         let os = 'Unknown';
         let osVersion = 'Unknown';
 
-        // Browser detection
         if (userAgent.indexOf("Firefox") > -1) {
             browserName = "Firefox";
             browserVersion = userAgent.match(/Firefox\/([0-9.]+)/)[1];
@@ -101,7 +108,6 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
             browserVersion = userAgent.match(/Version\/([0-9.]+)/)[1];
         }
 
-        // OS detection
         if (userAgent.indexOf("Win") > -1) {
             os = "Windows";
             osVersion = userAgent.match(/Windows NT ([0-9.]+)/)[1];
@@ -158,25 +164,6 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         setDarkModePreference(event.matches);
     }, []);
 
-    useEffect(() => {
-        const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-        setDarkModePreference(darkModeMediaQuery.matches);
-
-        if (darkModeMediaQuery.addListener) {
-            darkModeMediaQuery.addListener(handleDarkModeChange);
-        } else if (darkModeMediaQuery.addEventListener) {
-            darkModeMediaQuery.addEventListener('change', handleDarkModeChange);
-        }
-
-        return () => {
-            if (darkModeMediaQuery.removeListener) {
-                darkModeMediaQuery.removeListener(handleDarkModeChange);
-            } else if (darkModeMediaQuery.removeEventListener) {
-                darkModeMediaQuery.removeEventListener('change', handleDarkModeChange);
-            }
-        };
-    }, [handleDarkModeChange]);
-
     const handleLanguageChange = useCallback(() => {
         setLanguagePreference(navigator.language);
     }, []);
@@ -205,6 +192,7 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
                     return false;
                 }
             })(),
+            webWorkers: !!window.Worker,
             localStorage: (() => {
                 try {
                     localStorage.setItem('test', 'test');
@@ -214,7 +202,6 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
                     return false;
                 }
             })(),
-            webWorkers: !!window.Worker,
             sessionStorage: !!window.sessionStorage,
             geolocation: 'geolocation' in navigator,
             webSockets: 'WebSocket' in window,
@@ -236,10 +223,8 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         const fallbacks = {
             webGL: () => {
                 logger.warn('WebGL not supported. Using software rendering fallback.');
-                // Implement a software rendering fallback
                 window.softwareRenderer = {
                     render: (scene) => {
-                        // Basic software rendering implementation
                         console.log('Rendering scene using software renderer', scene);
                     }
                 };
@@ -319,29 +304,73 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         }
     }, []);
 
-    useEffect(() => {
-        if (typeof window !== 'undefined' && 'DeviceMotionEvent' in window) {
-            if (DeviceMotionEvent.requestPermission) {
-                // iOS 13+ requires user permission
-                DeviceMotionEvent.requestPermission()
-                    .then(response => {
-                        if (response === 'granted') {
-                            window.addEventListener('devicemotion', handleDeviceMotion);
-                        }
-                    })
-                    .catch(console.error);
-            } else {
-                // Non-iOS or older iOS versions
-                window.addEventListener('devicemotion', handleDeviceMotion);
-            }
-        }
+    const generateFingerprint = useCallback(() => {
+        const components = [
+            navigator.userAgent,
+            navigator.language,
+            new Date().getTimezoneOffset(),
+            !!window.indexedDB,
+            !!window.localStorage,
+            !!window.openDatabase,
+            document.documentElement.clientWidth,
+            document.documentElement.clientHeight,
+            window.screen.colorDepth
+        ];
+        const fingerprint = components.join('###');
+        setDeviceFingerprint(btoa(fingerprint));
+    }, []);
 
-        return () => {
-            if (typeof window !== 'undefined') {
-                window.removeEventListener('devicemotion', handleDeviceMotion);
-            }
-        };
-    }, [handleDeviceMotion]);
+    const detectColorGamut = useCallback(() => {
+        if (window.matchMedia('(color-gamut: rec2020)').matches) {
+            setColorGamut('rec2020');
+        } else if (window.matchMedia('(color-gamut: p3)').matches) {
+            setColorGamut('p3');
+        } else if (window.matchMedia('(color-gamut: srgb)').matches) {
+            setColorGamut('srgb');
+        } else {
+            setColorGamut('unknown');
+        }
+    }, []);
+
+    const estimateMemoryUsage = useCallback(() => {
+        if ('memory' in performance) {
+            setMemoryUsage({
+                jsHeapSizeLimit: performance.memory.jsHeapSizeLimit,
+                totalJSHeapSize: performance.memory.totalJSHeapSize,
+                usedJSHeapSize: performance.memory.usedJSHeapSize
+            });
+        }
+    }, []);
+
+    const trackPageView = useCallback(() => {
+        setAnalyticsData(prev => ({ ...prev, pageViews: prev.pageViews + 1 }));
+    }, []);
+
+    const checkVibrationSupport = useCallback(() => {
+        setVibrationSupport('vibrate' in navigator);
+    }, []);
+
+    const handleScreenOrientationChange = useCallback(() => {
+        setScreenOrientation(window.screen.msOrientation);
+    }, []);
+
+    const checkPushNotificationSupport = useCallback(() => {
+        setPushNotificationSupport('Notification' in window && 'serviceWorker' in navigator);
+    }, []);
+
+    const monitorPerformance = useCallback(() => {
+        if ('PerformanceObserver' in window) {
+            const observer = new PerformanceObserver((list) => {
+                for (const entry of list.getEntries()) {
+                    setPerformanceData(prev => ({
+                        ...prev,
+                        [entry.name]: entry.startTime
+                    }));
+                }
+            });
+            observer.observe({ entryTypes: ['paint', 'largest-contentful-paint', 'first-input'] });
+        }
+    }, []);
 
     useEffect(() => {
         const cachedBrowserInfo = getCachedOrFetch('browserInfo', parseBrowserInfo);
@@ -355,16 +384,39 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         measurePerformance();
         analyzeCookieUsage();
         analyzeStorageUsage();
+        generateFingerprint();
+        detectColorGamut();
+        estimateMemoryUsage();
+        trackPageView();
+        checkVibrationSupport();
+        handleScreenOrientationChange();
+        checkPushNotificationSupport();
+        monitorPerformance();
 
         window.addEventListener('online', handleOnlineStatusChange);
         window.addEventListener('offline', handleOnlineStatusChange);
+        window.addEventListener('orientationchange', handleScreenOrientationChange);
 
         if (window.DeviceOrientationEvent) {
             window.addEventListener('deviceorientation', handleOrientationChange);
         }
 
         if (window.DeviceMotionEvent) {
-            window.addEventListener('devicemotion', handleDeviceMotion);
+            if (DeviceMotionEvent.requestPermission) {
+                DeviceMotionEvent.requestPermission()
+                    .then(response => {
+                        if (response === 'granted') {
+                            window.addEventListener('devicemotion', handleDeviceMotion);
+                        }
+                    })
+                    .catch(console.error);
+            } else {
+                window.addEventListener('devicemotion', handleDeviceMotion);
+            }
+        }
+
+        if ('connection' in navigator && navigator.connection.addEventListener) {
+            navigator.connection.addEventListener('change', getNetworkInfo);
         }
 
         if (options.batteryInfo && 'getBattery' in navigator) {
@@ -401,16 +453,23 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
             window.removeEventListener('offline', handleOnlineStatusChange);
             window.removeEventListener('deviceorientation', handleOrientationChange);
             window.removeEventListener('devicemotion', handleDeviceMotion);
+            window.removeEventListener('orientationchange', handleScreenOrientationChange);
+            if ('connection' in navigator && navigator.connection.removeEventListener) {
+                navigator.connection.removeEventListener('change', getNetworkInfo);
+            }
         };
-    }, [options.batteryInfo, options.locationInfo, parseBrowserInfo, detectDeviceType, handleOnlineStatusChange, handleOrientationChange, detectFeatures, getCachedOrFetch, getNetworkInfo, measurePerformance, analyzeCookieUsage, analyzeStorageUsage, handleDeviceMotion]);
+    }, [options.batteryInfo, options.locationInfo, parseBrowserInfo, detectDeviceType, handleOnlineStatusChange, handleOrientationChange, detectFeatures, getCachedOrFetch, getNetworkInfo, measurePerformance, analyzeCookieUsage, analyzeStorageUsage, handleDeviceMotion, generateFingerprint, detectColorGamut, estimateMemoryUsage, trackPageView, checkVibrationSupport, handleScreenOrientationChange, checkPushNotificationSupport, monitorPerformance]);
 
     useLayoutEffect(() => {
         const debouncedResize = debounce(handleResize, 200);
         window.addEventListener('resize', debouncedResize);
-        window.addEventListener('orientationchange', debouncedResize);
 
-        const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-        darkModeQuery.addEventListener('change', handleDarkModeChange);
+        const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        if (darkModeMediaQuery.addListener) {
+            darkModeMediaQuery.addListener(handleDarkModeChange);
+        } else if (darkModeMediaQuery.addEventListener) {
+            darkModeMediaQuery.addEventListener('change', handleDarkModeChange);
+        }
 
         window.addEventListener('languagechange', handleLanguageChange);
 
@@ -419,8 +478,11 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
 
         return () => {
             window.removeEventListener('resize', debouncedResize);
-            window.removeEventListener('orientationchange', debouncedResize);
-            darkModeQuery.removeEventListener('change', handleDarkModeChange);
+            if (darkModeMediaQuery.removeListener) {
+                darkModeMediaQuery.removeListener(handleDarkModeChange);
+            } else if (darkModeMediaQuery.removeEventListener) {
+                darkModeMediaQuery.removeEventListener('change', handleDarkModeChange);
+            }
             window.removeEventListener('languagechange', handleLanguageChange);
             window.removeEventListener('resize', handleAccessibilityFeaturesChange);
         };
@@ -443,6 +505,14 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         cookieUsage,
         storageUsage,
         deviceMotion,
+        deviceFingerprint,
+        colorGamut,
+        memoryUsage,
+        analyticsData,
+        vibrationSupport,
+        screenOrientation,
+        pushNotificationSupport,
+        performanceData,
     }), [
         browserInfo,
         deviceOrientation,
@@ -460,6 +530,14 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         cookieUsage,
         storageUsage,
         deviceMotion,
+        deviceFingerprint,
+        colorGamut,
+        memoryUsage,
+        analyticsData,
+        vibrationSupport,
+        screenOrientation,
+        pushNotificationSupport,
+        performanceData,
     ]);
 
     return (
