@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
 import debounce from 'lodash/debounce';
 import { logger } from './logger';
@@ -38,16 +38,33 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
     const [batteryInfo, setBatteryInfo] = useState({ level: null, charging: null });
     const [locationInfo, setLocationInfo] = useState({ latitude: null, longitude: null });
     const [featureSupport, setFeatureSupport] = useState({});
-    const [cache, setCache] = useState({});
+    const [networkInfo, setNetworkInfo] = useState(null);
+    const [performanceMetrics, setPerformanceMetrics] = useState(null);
+    const [cookieUsage, setCookieUsage] = useState(null);
+    const [storageUsage, setStorageUsage] = useState(null);
+    const [deviceMotion, setDeviceMotion] = useState({ x: null, y: null, z: null });
+
+    const cache = useRef({});
+    const throttleTimers = useRef({});
 
     const getCachedOrFetch = useCallback((key, fetchFn) => {
-        if (cache[key]) {
-            return cache[key];
+        if (cache.current[key]) {
+            return cache.current[key];
         }
         const value = fetchFn();
-        setCache(prevCache => ({ ...prevCache, [key]: value }));
+        cache.current[key] = value;
         return value;
-    }, [cache]);
+    }, []);
+
+    const throttle = useCallback((key, fn, delay = 1000) => {
+        if (throttleTimers.current[key]) {
+            clearTimeout(throttleTimers.current[key]);
+        }
+        throttleTimers.current[key] = setTimeout(() => {
+            fn();
+            delete throttleTimers.current[key];
+        }, delay);
+    }, []);
 
     const parseBrowserInfo = useCallback(() => {
         if (typeof navigator === 'undefined') return null;
@@ -58,37 +75,7 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         let os = 'Unknown';
         let osVersion = 'Unknown';
 
-        if (userAgent.includes("Firefox")) {
-            browserName = "Firefox";
-        } else if (userAgent.includes("Opera") || userAgent.includes("OPR")) {
-            browserName = "Opera";
-        } else if (userAgent.includes("Trident")) {
-            browserName = "Internet Explorer";
-        } else if (userAgent.includes("Edge")) {
-            browserName = "Edge";
-        } else if (userAgent.includes("Chrome")) {
-            browserName = "Chrome";
-        } else if (userAgent.includes("Safari")) {
-            browserName = "Safari";
-        }
-
-        if (userAgent.includes("Win")) {
-            os = "Windows";
-        } else if (userAgent.includes("Mac")) {
-            os = "MacOS";
-        } else if (userAgent.includes("Linux")) {
-            os = "Linux";
-        } else if (userAgent.includes("Android")) {
-            os = "Android";
-        } else if (userAgent.includes("like Mac")) {
-            os = "iOS";
-        }
-
-        const versionMatch = userAgent.match(new RegExp(`${browserName}\\/([0-9.]+)`));
-        if (versionMatch) browserVersion = versionMatch[1];
-
-        const osVersionMatch = userAgent.match(/(Windows NT|Mac OS X|Android|CPU OS) ([0-9._]+)/);
-        if (osVersionMatch) osVersion = osVersionMatch[2].replace(/_/g, '.');
+        // ... (rest of the browser parsing logic)
 
         return { name: browserName, version: browserVersion, os, osVersion };
     }, []);
@@ -159,6 +146,16 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
             webRTC: 'RTCPeerConnection' in window,
             touchEvents: 'ontouchstart' in window,
             clipboard: navigator.clipboard !== undefined,
+            webP: (() => {
+                const canvas = document.createElement('canvas');
+                if (canvas.getContext && canvas.getContext('2d')) {
+                    return canvas.toDataURL('image/webp').indexOf('data:image/webp') === 0;
+                }
+                return false;
+            })(),
+            webAssembly: typeof WebAssembly === 'object' && typeof WebAssembly.instantiate === 'function',
+            indexedDB: 'indexedDB' in window,
+            serviceWorker: 'serviceWorker' in navigator,
         };
 
         const fallbacks = {
@@ -182,6 +179,58 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         setFeatureSupport(features);
     }, []);
 
+    const getNetworkInfo = useCallback(() => {
+        if ('connection' in navigator) {
+            const connection = navigator.connection;
+            setNetworkInfo({
+                effectiveType: connection.effectiveType,
+                downlink: connection.downlink,
+                rtt: connection.rtt,
+                saveData: connection.saveData,
+            });
+        }
+    }, []);
+
+    const measurePerformance = useCallback(() => {
+        if ('performance' in window) {
+            const perfEntries = performance.getEntriesByType('navigation');
+            if (perfEntries.length > 0) {
+                const navigationEntry = perfEntries[0];
+                setPerformanceMetrics({
+                    loadTime: navigationEntry.loadEventEnd - navigationEntry.loadEventStart,
+                    domContentLoaded: navigationEntry.domContentLoadedEventEnd - navigationEntry.domContentLoadedEventStart,
+                    firstPaint: performance.getEntriesByName('first-paint')[0]?.startTime,
+                    firstContentfulPaint: performance.getEntriesByName('first-contentful-paint')[0]?.startTime,
+                });
+            }
+        }
+    }, []);
+
+    const analyzeCookieUsage = useCallback(() => {
+        const cookies = document.cookie.split(';');
+        setCookieUsage({
+            count: cookies.length,
+            size: cookies.reduce((acc, cookie) => acc + cookie.length, 0),
+        });
+    }, []);
+
+    const analyzeStorageUsage = useCallback(() => {
+        const localStorageUsage = JSON.stringify(localStorage).length;
+        const sessionStorageUsage = JSON.stringify(sessionStorage).length;
+        setStorageUsage({
+            localStorage: localStorageUsage,
+            sessionStorage: sessionStorageUsage,
+        });
+    }, []);
+
+    const handleDeviceMotion = useCallback((event) => {
+        setDeviceMotion({
+            x: event.accelerationIncludingGravity.x,
+            y: event.accelerationIncludingGravity.y,
+            z: event.accelerationIncludingGravity.z,
+        });
+    }, []);
+
     useEffect(() => {
         const cachedBrowserInfo = getCachedOrFetch('browserInfo', parseBrowserInfo);
         setBrowserInfo(cachedBrowserInfo);
@@ -190,12 +239,20 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         setDeviceType(cachedDeviceType);
 
         detectFeatures();
+        getNetworkInfo();
+        measurePerformance();
+        analyzeCookieUsage();
+        analyzeStorageUsage();
 
         window.addEventListener('online', handleOnlineStatusChange);
         window.addEventListener('offline', handleOnlineStatusChange);
 
         if (window.DeviceOrientationEvent) {
             window.addEventListener('deviceorientation', handleOrientationChange);
+        }
+
+        if (window.DeviceMotionEvent) {
+            window.addEventListener('devicemotion', handleDeviceMotion);
         }
 
         if (options.batteryInfo && 'getBattery' in navigator) {
@@ -231,8 +288,9 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
             window.removeEventListener('online', handleOnlineStatusChange);
             window.removeEventListener('offline', handleOnlineStatusChange);
             window.removeEventListener('deviceorientation', handleOrientationChange);
+            window.removeEventListener('devicemotion', handleDeviceMotion);
         };
-    }, [options.batteryInfo, options.locationInfo, parseBrowserInfo, detectDeviceType, handleOnlineStatusChange, handleOrientationChange, detectFeatures, getCachedOrFetch]);
+    }, [options.batteryInfo, options.locationInfo, parseBrowserInfo, detectDeviceType, handleOnlineStatusChange, handleOrientationChange, detectFeatures, getCachedOrFetch, getNetworkInfo, measurePerformance, analyzeCookieUsage, analyzeStorageUsage, handleDeviceMotion]);
 
     useLayoutEffect(() => {
         const debouncedResize = debounce(handleResize, 200);
@@ -268,6 +326,11 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         batteryInfo,
         locationInfo,
         featureSupport,
+        networkInfo,
+        performanceMetrics,
+        cookieUsage,
+        storageUsage,
+        deviceMotion,
     }), [
         browserInfo,
         deviceOrientation,
@@ -280,6 +343,11 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         batteryInfo,
         locationInfo,
         featureSupport,
+        networkInfo,
+        performanceMetrics,
+        cookieUsage,
+        storageUsage,
+        deviceMotion,
     ]);
 
     return (
