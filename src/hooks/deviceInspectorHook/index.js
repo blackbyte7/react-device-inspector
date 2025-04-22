@@ -3,10 +3,19 @@
  * @module react-device-inspector
  */
 
-import React, { createContext, useContext, useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
+import React, {
+    createContext,
+    useContext,
+    useState,
+    useEffect,
+    useLayoutEffect,
+    useCallback,
+    useMemo,
+    useRef
+} from 'react';
 import PropTypes from 'prop-types';
 import debounce from 'lodash/debounce';
-import { logger } from './logger';
+import {logger} from './logger';
 
 
 /**
@@ -48,10 +57,9 @@ export const useBrowserDeviceInfo = () => {
  *   <App />
  * </BrowserDeviceInfoProvider>
  */
-export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
-    // Base states
+export const BrowserDeviceInfoProvider = ({children, options = {}}) => {
     const [browserInfo, setBrowserInfo] = useState(null);
-    const [deviceOrientation, setDeviceOrientation] = useState({ alpha: null, beta: null, gamma: null });
+    const [deviceOrientation, setDeviceOrientation] = useState({alpha: null, beta: null, gamma: null});
     const [deviceType, setDeviceType] = useState(null);
     const [screenInfo, setScreenInfo] = useState({
         width: typeof window !== 'undefined' ? window.innerWidth : null,
@@ -76,8 +84,8 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
         return false;
     });
     const [languagePreference, setLanguagePreference] = useState(typeof navigator !== 'undefined' ? navigator.language : null);
-    const [batteryInfo, setBatteryInfo] = useState({ level: null, charging: null });
-    const [locationInfo, setLocationInfo] = useState({ latitude: null, longitude: null });
+    const [batteryInfo, setBatteryInfo] = useState({level: null, charging: null});
+    const [locationInfo, setLocationInfo] = useState({latitude: null, longitude: null});
     const [featureSupport, setFeatureSupport] = useState({});
     const [networkInfo, setNetworkInfo] = useState(null);
     const [performanceMetrics, setPerformanceMetrics] = useState(null);
@@ -94,13 +102,12 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
     const [deviceFingerprint, setDeviceFingerprint] = useState(null);
     const [colorGamut, setColorGamut] = useState(null);
     const [memoryUsage, setMemoryUsage] = useState(null);
-    const [analyticsData, setAnalyticsData] = useState({ pageViews: 0 });
+    const [analyticsData, setAnalyticsData] = useState({pageViews: 0});
     const [vibrationSupport, setVibrationSupport] = useState(false);
     const [screenOrientation, setScreenOrientation] = useState(null);
     const [pushNotificationSupport, setPushNotificationSupport] = useState(false);
     const [performanceData, setPerformanceData] = useState({});
 
-    // Restored states
     const [hardwareCapabilities, setHardwareCapabilities] = useState({
         camera: 'unknown',
         microphone: 'unknown',
@@ -423,10 +430,18 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
                     logger.warn('localStorage not supported. Using in-memory storage fallback.');
                     window.localStorage = {
                         _data: {},
-                        setItem: function(id, val) { return this._data[id] = String(val); },
-                        getItem: function(id) { return this._data.hasOwnProperty(id) ? this._data[id] : undefined; },
-                        removeItem: function(id) { return delete this._data[id]; },
-                        clear: function() { return this._data = {}; }
+                        setItem: function (id, val) {
+                            return this._data[id] = String(val);
+                        },
+                        getItem: function (id) {
+                            return this._data.hasOwnProperty(id) ? this._data[id] : undefined;
+                        },
+                        removeItem: function (id) {
+                            return delete this._data[id];
+                        },
+                        clear: function () {
+                            return this._data = {};
+                        }
                     };
                 },
             };
@@ -619,7 +634,7 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
      * Tracks page views (basic analytics).
      */
     const trackPageView = useCallback(() => {
-        setAnalyticsData(prev => ({ ...prev, pageViews: prev.pageViews + 1 }));
+        setAnalyticsData(prev => ({...prev, pageViews: prev.pageViews + 1}));
     }, []);
 
     /**
@@ -687,7 +702,7 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
                         }));
                     }
                 });
-                observer.observe({ entryTypes: ['paint', 'largest-contentful-paint', 'first-input'] });
+                observer.observe({entryTypes: ['paint', 'largest-contentful-paint', 'first-input']});
                 return () => observer.disconnect();
             }
         } catch (error) {
@@ -765,20 +780,20 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
 
             // Common video codecs to test
             const videoTypes = [
-                { codec: 'h264', type: 'video/mp4; codecs="avc1.42E01E"' },
-                { codec: 'h265', type: 'video/mp4; codecs="hev1.1.6.L93.B0"' },
-                { codec: 'vp8', type: 'video/webm; codecs="vp8"' },
-                { codec: 'vp9', type: 'video/webm; codecs="vp9"' },
-                { codec: 'av1', type: 'video/mp4; codecs="av01.0.05M.08"' },
+                {codec: 'h264', type: 'video/mp4; codecs="avc1.42E01E"'},
+                {codec: 'h265', type: 'video/mp4; codecs="hev1.1.6.L93.B0"'},
+                {codec: 'vp8', type: 'video/webm; codecs="vp8"'},
+                {codec: 'vp9', type: 'video/webm; codecs="vp9"'},
+                {codec: 'av1', type: 'video/mp4; codecs="av01.0.05M.08"'},
             ];
 
             // Common audio codecs to test
             const audioTypes = [
-                { codec: 'aac', type: 'audio/mp4; codecs="mp4a.40.2"' },
-                { codec: 'opus', type: 'audio/ogg; codecs="opus"' },
-                { codec: 'vorbis', type: 'audio/ogg; codecs="vorbis"' },
-                { codec: 'mp3', type: 'audio/mpeg' },
-                { codec: 'flac', type: 'audio/flac' },
+                {codec: 'aac', type: 'audio/mp4; codecs="mp4a.40.2"'},
+                {codec: 'opus', type: 'audio/ogg; codecs="opus"'},
+                {codec: 'vorbis', type: 'audio/ogg; codecs="vorbis"'},
+                {codec: 'mp3', type: 'audio/mpeg'},
+                {codec: 'flac', type: 'audio/flac'},
             ];
 
             // Test video codecs
@@ -978,14 +993,12 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
             try {
                 if (!isMounted) return;
 
-                // Fetch browser info and device type
                 const cachedBrowserInfo = await getCachedOrFetch('browserInfo', parseBrowserInfo);
                 if (isMounted) setBrowserInfo(cachedBrowserInfo);
 
                 const cachedDeviceType = await getCachedOrFetch('deviceType', detectDeviceType);
                 if (isMounted) setDeviceType(cachedDeviceType);
 
-                // Initialize all features
                 if (isMounted) {
                     detectFeatures();
                     getNetworkInfo();
@@ -1014,7 +1027,6 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
                     if (document.body) {
                         detectFontAvailability();
                     } else {
-                        // Wait for DOM to be ready
                         window.addEventListener('DOMContentLoaded', detectFontAvailability);
                         fontDetectionListenerAdded = true;
                     }
@@ -1041,10 +1053,8 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
                             }
                         } catch (err) {
                             logger.warn('DeviceOrientation permission error:', err);
-                            // Don't add the event listener on error
                         }
                     } else {
-                        // No permission needed
                         window.addEventListener('deviceorientation', handleOrientationChange);
                         orientationEventListener = true;
                     }
@@ -1063,10 +1073,8 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
                             }
                         } catch (err) {
                             logger.warn('DeviceMotion permission error:', err);
-                            // Don't add the event listener on error
                         }
                     } else {
-                        // No permission needed
                         window.addEventListener('devicemotion', handleDeviceMotion);
                         motionEventListener = true;
                     }
@@ -1129,22 +1137,17 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
                 }
             } catch (error) {
                 logger.error('Error in hook initialization:', error);
-                // Make sure we return a minimal set of data even if there was an error
                 if (isMounted) {
-                    setBrowserInfo({ name: 'Unknown', version: 'Unknown', os: 'Unknown', osVersion: 'Unknown' });
+                    setBrowserInfo({name: 'Unknown', version: 'Unknown', os: 'Unknown', osVersion: 'Unknown'});
                     setDeviceType('unknown');
                 }
             }
         };
-
-        // Start initialization
         initializeData();
 
         // Cleanup function
         return () => {
             isMounted = false;
-
-            // Remove all event listeners
             window.removeEventListener('online', handleOnlineStatusChange);
             window.removeEventListener('offline', handleOnlineStatusChange);
             window.removeEventListener('orientationchange', handleScreenOrientationChange);
@@ -1160,10 +1163,8 @@ export const BrowserDeviceInfoProvider = ({ children, options = {} }) => {
             if (fontDetectionListenerAdded) {
                 window.removeEventListener('DOMContentLoaded', detectFontAvailability);
             }
-
-            // Clean up battery listeners
             if (batteryListeners) {
-                const { battery, updateBatteryInfo } = batteryListeners;
+                const {battery, updateBatteryInfo} = batteryListeners;
                 battery.removeEventListener('levelchange', updateBatteryInfo);
                 battery.removeEventListener('chargingchange', updateBatteryInfo);
             }

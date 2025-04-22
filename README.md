@@ -1,10 +1,8 @@
 # React Device Inspector
 
-React Device Inspector is a comprehensive React hook that empowers developers with detailed insights into user devices and browser configurations. It leverages modern browser APIs to provide a wide array of information, making it invaluable for tasks such as responsive design, feature detection, analytics, and personalized user experiences.  It's designed to be easy to use, performant, and extensible.
+React Device Inspector is a React hook that empowers developers with detailed insights into user devices and browser configurations. It leverages modern browser APIs to provide a wide array of information, making it invaluable for tasks such as responsive design, feature detection, analytics, and personalized user experiences.  It's designed to be easy to use, performant, and extensible.
 
 ## Features
-
-React Device Inspector provides:
 
 **1. Core Browser and Device Information:**
 
