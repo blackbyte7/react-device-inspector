@@ -173,4 +173,5 @@ export interface DeviceInspectorContextState {
     languagePreference: string;
     deviceFingerprint: string | null;
     featureSupport: FeatureSupport;
+    trackPageView: () => void;
 }

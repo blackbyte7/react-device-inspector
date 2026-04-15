@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { logger } from '../utils/logger';
 import type { AnalyticsData, CookieUsage, MemoryUsage, NetworkInfo, PerformanceMetrics, StorageUsage } from '../types';
 
@@ -11,9 +11,11 @@ export const useNetworkAndPerformance = () => {
     const [memoryUsage, setMemoryUsage] = useState<MemoryUsage | null>(null);
     const [storageUsage, setStorageUsage] = useState<StorageUsage | null>(null);
     const [cookieUsage, setCookieUsage] = useState<CookieUsage | null>(null);
+    const [analyticsData, setAnalyticsData] = useState<AnalyticsData>({ pageViews: 1 });
 
-    // Initialize to 1 on mount directly, removing the need for a synchronous effect update
-    const [analyticsData] = useState<AnalyticsData>({ pageViews: 1 });
+    const trackPageView = useCallback(() => {
+        setAnalyticsData(prev => ({ ...prev, pageViews: prev.pageViews + 1 }));
+    }, []);
 
     useEffect(() => {
         if (!isBrowser) return;
@@ -146,5 +148,6 @@ export const useNetworkAndPerformance = () => {
         storageUsage,
         cookieUsage,
         analyticsData,
+        trackPageView,
     };
 };

@@ -53,8 +53,10 @@ export const DeviceInspectorProvider: React.FC<ProviderProps> = ({children, opti
         memoryUsage,
         storageUsage,
         cookieUsage,
-        analyticsData
+        analyticsData,
+        trackPageView
     } = useNetworkAndPerformance();
+
     const {batteryInfo, locationInfo, deviceOrientation, deviceMotion} = useDeviceSensors(options);
     const {onlineStatus, languagePreference, deviceFingerprint, featureSupport} = useSystemFeatures();
 
@@ -86,7 +88,8 @@ export const DeviceInspectorProvider: React.FC<ProviderProps> = ({children, opti
         onlineStatus,
         languagePreference,
         deviceFingerprint,
-        featureSupport
+        featureSupport,
+        trackPageView
     };
 
     return (
