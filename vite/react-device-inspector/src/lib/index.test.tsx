@@ -168,7 +168,10 @@ describe('useDeviceInspector Hook', () => {
                 rtt: 50,
                 saveData: false,
                 type: 'wifi',
-                downlinkMax: 25
+                downlinkMax: 25,
+                // ADD THESE TWO LINES:
+                addEventListener: vi.fn(),
+                removeEventListener: vi.fn()
             }
         });
 

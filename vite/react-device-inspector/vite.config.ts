@@ -13,7 +13,6 @@ export default defineConfig({
         globals: true,
         environment: 'jsdom',
         setupFiles: ['./src/setupTests.ts'],
-        include: ['src/**/*.test.{ts,tsx}'],
     },
     build: {
         copyPublicDir: false,
