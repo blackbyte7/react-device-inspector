@@ -1,13 +1,20 @@
-import {defineConfig} from 'vite';
+/// <reference types="vitest" />
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import dts from 'vite-plugin-dts';
-import {resolve} from 'path';
+import { resolve } from 'path';
 
 export default defineConfig({
     plugins: [
         react(),
-        dts({include: ['src/lib']})
+        dts({ include: ['src/lib'] })
     ],
+    test: {
+        globals: true,
+        environment: 'jsdom',
+        setupFiles: ['./src/setupTests.ts'],
+        include: ['src/**/*.test.{ts,tsx}'],
+    },
     build: {
         copyPublicDir: false,
         lib: {
