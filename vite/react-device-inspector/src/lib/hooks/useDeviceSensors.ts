@@ -1,5 +1,21 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import type {BatteryInfo, DeviceMotion, DeviceOrientation, LocationInfo} from '../types';
+import { logger } from '../utils/logger';
+
+interface BatteryManager extends EventTarget {
+    level: number;
+    charging: boolean;
+    addEventListener(type: 'levelchange' | 'chargingchange', listener: EventListener): void;
+    removeEventListener(type: 'levelchange' | 'chargingchange', listener: EventListener): void;
+}
+
+interface NavigatorWithBattery extends Navigator {
+    getBattery?: () => Promise<BatteryManager>;
+}
+
+interface DeviceSensorEventConstructor {
+    requestPermission?: () => Promise<'granted' | 'denied' | 'default'>;
+}
 
 interface SensorOptions {
     batteryInfo?: boolean;
@@ -34,15 +50,14 @@ export const useDeviceSensors = (options: SensorOptions) => {
         if (!isBrowser) return;
         let isMounted = true;
 
-        // 1. Battery Status
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const nav = navigator as any;
-        if (options.batteryInfo && 'getBattery' in nav) {
-            nav.getBattery().then((battery: any) => {
+        // 1. Battery Status (Updated)
+        const nav = navigator as NavigatorWithBattery;
+        if (options.batteryInfo && nav.getBattery) {
+            nav.getBattery().then((battery) => {
                 if (!isMounted) return;
 
                 const updateBattery = () => {
-                    setBatteryInfo({level: battery.level, charging: battery.charging});
+                    setBatteryInfo({ level: battery.level, charging: battery.charging });
                 };
 
                 updateBattery();
@@ -53,8 +68,8 @@ export const useDeviceSensors = (options: SensorOptions) => {
                     battery.removeEventListener('levelchange', updateBattery);
                     battery.removeEventListener('chargingchange', updateBattery);
                 };
-            }).catch(() => {
-                // Silently fail if battery API is blocked
+            }).catch((error: unknown) => {
+                logger.debug('Battery API blocked or unavailable', error);
             });
         }
 
@@ -70,8 +85,8 @@ export const useDeviceSensors = (options: SensorOptions) => {
                         });
                     }
                 },
-                () => {
-                    console.warn('[DeviceInspector] Location access denied or unavailable.');
+                (error) => {
+                    logger.warn('Location access denied or unavailable.', error);
                 },
                 {enableHighAccuracy: false, maximumAge: 30000, timeout: 10000}
             );
@@ -106,8 +121,8 @@ export const useDeviceSensors = (options: SensorOptions) => {
 
         // Safely request permissions for iOS 13+
         const setupSensors = async () => {
-            const DeviceOrientationEventObj = window.DeviceOrientationEvent as any;
-            const DeviceMotionEventObj = window.DeviceMotionEvent as any;
+            const DeviceOrientationEventObj = window.DeviceOrientationEvent as unknown as DeviceSensorEventConstructor;
+            const DeviceMotionEventObj = window.DeviceMotionEvent as unknown as DeviceSensorEventConstructor;
 
             if (DeviceOrientationEventObj && typeof DeviceOrientationEventObj.requestPermission === 'function') {
                 try {
@@ -115,8 +130,8 @@ export const useDeviceSensors = (options: SensorOptions) => {
                     if (response === 'granted' && isMounted) {
                         window.addEventListener('deviceorientation', handleOrientation);
                     }
-                } catch {
-                    // User must initiate this via a click event on iOS, so this might fail on initial load.
+                } catch (error) {
+                    logger.debug('DeviceOrientation permission setup failed', error);
                 }
             } else {
                 window.addEventListener('deviceorientation', handleOrientation);
@@ -128,8 +143,8 @@ export const useDeviceSensors = (options: SensorOptions) => {
                     if (response === 'granted' && isMounted) {
                         window.addEventListener('devicemotion', handleMotion);
                     }
-                } catch {
-                    // Fails silently if not triggered by user interaction
+                } catch (error) {
+                    logger.debug('DeviceMotion permission setup failed', error);
                 }
             } else {
                 window.addEventListener('devicemotion', handleMotion);

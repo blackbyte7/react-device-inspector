@@ -1,6 +1,6 @@
-// src/lib/hooks/useNetworkAndPerformance.ts
-import {useEffect, useState} from 'react';
-import type {AnalyticsData, CookieUsage, MemoryUsage, NetworkInfo, PerformanceMetrics, StorageUsage} from '../types';
+import { useEffect, useState } from 'react';
+import { logger } from '../utils/logger';
+import type { AnalyticsData, CookieUsage, MemoryUsage, NetworkInfo, PerformanceMetrics, StorageUsage } from '../types';
 
 export const useNetworkAndPerformance = () => {
     const isBrowser = typeof window !== 'undefined';
@@ -12,8 +12,8 @@ export const useNetworkAndPerformance = () => {
     const [storageUsage, setStorageUsage] = useState<StorageUsage | null>(null);
     const [cookieUsage, setCookieUsage] = useState<CookieUsage | null>(null);
 
-    // Initialize to 1 on mount
-    const [analyticsData] = useState<AnalyticsData>({pageViews: 1});
+    // Initialize to 1 on mount directly, removing the need for a synchronous effect update
+    const [analyticsData] = useState<AnalyticsData>({ pageViews: 1 });
 
     useEffect(() => {
         if (!isBrowser) return;
@@ -65,8 +65,8 @@ export const useNetworkAndPerformance = () => {
                     localStorage: JSON.stringify(localStorage).length,
                     sessionStorage: JSON.stringify(sessionStorage).length,
                 });
-            } catch {
-                // Silently fail if storage access is restricted (e.g., incognito mode)
+            } catch (error) {
+                logger.debug('Storage access restricted', error);
             }
 
             try {
@@ -75,8 +75,8 @@ export const useNetworkAndPerformance = () => {
                     count: cookies.length,
                     size: cookies.reduce((acc, cookie) => acc + cookie.length, 0),
                 });
-            } catch {
-                // Silently fail if cookie access is restricted
+            } catch (error) {
+                logger.debug('Cookie access restricted', error);
             }
         };
         analyzeStorageAndCookies();
@@ -102,8 +102,8 @@ export const useNetworkAndPerformance = () => {
                         domComplete: nav.domComplete - nav.startTime,
                     });
                 }
-            } catch {
-                // Fallback for older browsers
+            } catch (error) {
+                logger.warn('Error measuring performance metrics', error);
             }
         };
 
@@ -122,12 +122,12 @@ export const useNetworkAndPerformance = () => {
                     for (const entry of list.getEntries()) {
                         newEntries[entry.name] = entry.startTime;
                     }
-                    setPerformanceData(prev => ({...prev, ...newEntries}));
+                    setPerformanceData(prev => ({ ...prev, ...newEntries }));
                 });
 
-                observer.observe({entryTypes: ['paint', 'largest-contentful-paint', 'first-input']});
-            } catch {
-                // Safari occasionally throws on unsupported entry types
+                observer.observe({ entryTypes: ['paint', 'largest-contentful-paint', 'first-input'] });
+            } catch (error) {
+                logger.debug('PerformanceObserver unsupported for certain entry types', error);
             }
         }
 

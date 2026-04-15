@@ -1,6 +1,7 @@
 // src/App.tsx
-import {Suspense} from 'react';
-import {DeviceInspectorProvider, useDeviceInspector} from './lib';
+import { Suspense } from 'react';
+import { DeviceInspectorProvider, useDeviceInspector } from './lib';
+import { ErrorBoundary } from './lib/components/ErrorBoundary';
 
 const Dashboard = () => {
     const {
@@ -113,13 +114,14 @@ const Dashboard = () => {
 };
 
 const App = () => {
-    return (
-        <DeviceInspectorProvider options={{batteryInfo: true, locationInfo: true}}>
-            <Suspense fallback={<div>Loading Inspector...</div>}>
-                <Dashboard/>
-            </Suspense>
+  return (
+      <ErrorBoundary>
+        <DeviceInspectorProvider options={{ batteryInfo: true, locationInfo: true }}>
+          <Suspense fallback={<div>Loading Inspector...</div>}>
+            <Dashboard />
+          </Suspense>
         </DeviceInspectorProvider>
-    );
+      </ErrorBoundary>
+  );
 };
-
 export default App;

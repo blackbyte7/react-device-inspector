@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useState} from 'react';
 import type {FeatureSupport} from '../types';
+import { logger } from '../utils/logger';
 
 export const useSystemFeatures = () => {
     const isBrowser = typeof window !== 'undefined';
@@ -30,7 +31,8 @@ export const useSystemFeatures = () => {
             ];
             const fingerprint = components.join('###');
             setDeviceFingerprint(btoa(fingerprint));
-        } catch {
+        } catch (error) {
+            logger.error('Error generating device fingerprint', error); // ADD THIS
             setDeviceFingerprint(null);
         }
     }, []);
