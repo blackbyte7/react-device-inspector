@@ -1,10 +1,15 @@
-// src/lib/types.ts
-
 export type DeviceType = 'mobile' | 'tablet' | 'desktop' | 'unknown';
 export type Orientation = 'portrait' | 'landscape' | 'unknown';
 export type ColorGamut = 'srgb' | 'p3' | 'rec2020' | 'unknown';
 export type ContrastPreference = 'more' | 'less' | null;
 export type ColorBlindMode = 'light' | 'dark' | null;
+
+export interface SensorOptions {
+    batteryInfo?: boolean;
+    locationInfo?: boolean;
+    orientationInfo?: boolean;
+    motionInfo?: boolean;
+}
 
 export interface BrowserInfo {
     name: string;
@@ -123,8 +128,8 @@ export interface DeviceMotion {
     y: number | null;
     z: number | null;
     interval: number | null;
-    acceleration: { x: number | null; y: number | null; z: number | null; } | null;
-    rotationRate: { alpha: number | null; beta: number | null; gamma: number | null; } | null;
+    acceleration: { x: number | null; y: number | null; z: number | null } | null;
+    rotationRate: { alpha: number | null; beta: number | null; gamma: number | null } | null;
 }
 
 export interface FeatureSupport {
@@ -174,4 +179,5 @@ export interface DeviceInspectorContextState {
     deviceFingerprint: string | null;
     featureSupport: FeatureSupport;
     trackPageView: () => void;
+    requestSensorPermission: () => Promise<boolean>;
 }

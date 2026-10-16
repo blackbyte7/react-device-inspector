@@ -13,17 +13,22 @@ export default defineConfig({
         globals: true,
         environment: 'jsdom',
         setupFiles: ['./src/setupTests.ts'],
+        include: ['src/**/*.{test,spec}.{ts,tsx}'],
     },
     build: {
         copyPublicDir: false,
         lib: {
-            entry: resolve(__dirname, 'src/lib/index.tsx'),
+            entry: {
+                index: resolve(__dirname, 'src/lib/index.tsx'),
+                hooks: resolve(__dirname, 'src/lib/hooks/index.ts'),
+            },
             name: 'ReactDeviceInspector',
             formats: ['es', 'cjs'],
-            fileName: (format: string) => `index.${format === 'es' ? 'mjs' : 'cjs'}`,
+            fileName: (format: string, entryName: string) =>
+                `${entryName}.${format === 'es' ? 'mjs' : 'cjs'}`,
         },
         rollupOptions: {
-            external: ['react', 'react-dom', 'react/jsx-runtime'],
+            external: ['react', 'react-dom', 'react/jsx-runtime', 'ua-parser-js'],
             output: {
                 globals: {
                     react: 'React',

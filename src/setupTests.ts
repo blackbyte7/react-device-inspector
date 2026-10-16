@@ -19,9 +19,13 @@ Object.defineProperty(window, 'matchMedia', {
 // 2. Mock Canvas APIs to prevent JSDOM crashes
 // This allows our WebGL, Graphics, and WebP detection logic to fail gracefully
 HTMLCanvasElement.prototype.getContext = vi.fn(() => {
-    // Return a basic mock object so feature detection doesn't throw a null reference error
     return {
-        getExtension: vi.fn(() => null),
+        getExtension: vi.fn((name: string) => {
+            if (name === 'WEBGL_lose_context') {
+                return { loseContext: vi.fn() };
+            }
+            return null;
+        }),
         getParameter: vi.fn(() => null),
     } as unknown as RenderingContext;
 }) as unknown as typeof HTMLCanvasElement.prototype.getContext;

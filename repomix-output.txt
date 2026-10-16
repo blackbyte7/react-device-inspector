@@ -1,0 +1,2928 @@
+================================================================
+Directory Structure
+================================================================
+.gitignore
+eslint.config.js
+index.html
+LICENSE
+package.json
+public/favicon.svg
+README.md
+src/App.tsx
+src/index.css
+src/lib/components/ErrorBoundary.tsx
+src/lib/hooks/index.ts
+src/lib/hooks/useBrowserInfo.ts
+src/lib/hooks/useDeviceSensors.ts
+src/lib/hooks/useHardwareAndMedia.ts
+src/lib/hooks/useNetworkAndPerformance.ts
+src/lib/hooks/useScreenAndAccessibility.ts
+src/lib/hooks/useSystemFeatures.ts
+src/lib/index.test.tsx
+src/lib/index.tsx
+src/lib/types.ts
+src/lib/utils/cache.ts
+src/lib/utils/logger.ts
+src/main.tsx
+src/setupTests.ts
+tsconfig.app.json
+tsconfig.json
+tsconfig.node.json
+vite.config.ts
+
+================================================================
+Files
+================================================================
+
+================
+File: .gitignore
+================
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+================
+File: eslint.config.js
+================
+import js from '@eslint/js'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import tseslint from 'typescript-eslint'
+import {defineConfig, globalIgnores} from 'eslint/config'
+
+export default defineConfig([
+    globalIgnores(['dist']),
+    {
+        files: ['**/*.{ts,tsx}'],
+        extends: [
+            js.configs.recommended,
+            tseslint.configs.recommended,
+            reactHooks.configs.flat.recommended,
+            reactRefresh.configs.vite,
+        ],
+        languageOptions: {
+            ecmaVersion: 2020,
+            globals: globals.browser,
+        },
+    },
+])
+
+================
+File: index.html
+================
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>react-device-inspector</title>
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
+
+================
+File: LICENSE
+================
+MIT License
+
+Copyright (c) 2026 Alexander Schneider
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================
+File: package.json
+================
+{
+  "name": "react-device-inspector",
+  "version": "1.0.0",
+  "description": "A comprehensive React hook for deep device, browser, network, and hardware inspection.",
+  "author": "Alexander Schneider",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.cjs",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./hooks": {
+      "types": "./dist/hooks/index.d.ts",
+      "import": "./dist/hooks.mjs",
+      "require": "./dist/hooks.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "dependencies": {
+    "ua-parser-js": "^2.0.9"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^24.12.2",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "eslint": "^9.39.4",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.4.0",
+    "jsdom": "^29.0.2",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.58.0",
+    "vite": "^8.0.4",
+    "vite-plugin-dts": "^4.5.4",
+    "vitest": "^4.1.4"
+  }
+}
+
+================
+File: public/favicon.svg
+================
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="46" fill="none" viewBox="0 0 48 46">
+    <path fill="#863bff"
+          d="M25.946 44.938c-.664.845-2.021.375-2.021-.698V33.937a2.26 2.26 0 0 0-2.262-2.262H10.287c-.92 0-1.456-1.04-.92-1.788l7.48-10.471c1.07-1.497 0-3.578-1.842-3.578H1.237c-.92 0-1.456-1.04-.92-1.788L10.013.474c.214-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.471c-1.07 1.498 0 3.579 1.842 3.579h11.377c.943 0 1.473 1.088.89 1.83L25.947 44.94z"
+          style="fill:#863bff;fill:color(display-p3 .5252 .23 1);fill-opacity:1"/>
+    <mask id="a" width="48" height="46" x="0" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha">
+        <path fill="#000"
+              d="M25.842 44.938c-.664.844-2.021.375-2.021-.698V33.937a2.26 2.26 0 0 0-2.262-2.262H10.183c-.92 0-1.456-1.04-.92-1.788l7.48-10.471c1.07-1.498 0-3.579-1.842-3.579H1.133c-.92 0-1.456-1.04-.92-1.787L9.91.473c.214-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.471c-1.07 1.498 0 3.578 1.842 3.578h11.377c.943 0 1.473 1.088.89 1.832L25.843 44.94z"
+              style="fill:#000;fill-opacity:1"/>
+    </mask>
+    <g mask="url(#a)">
+        <g filter="url(#b)">
+            <ellipse cx="5.508" cy="14.704" fill="#ede6ff" rx="5.508" ry="14.704"
+                     style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1"
+                     transform="matrix(.00324 1 1 -.00324 -4.47 31.516)"/>
+        </g>
+        <g filter="url(#c)">
+            <ellipse cx="10.399" cy="29.851" fill="#ede6ff" rx="10.399" ry="29.851"
+                     style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1"
+                     transform="matrix(.00324 1 1 -.00324 -39.328 7.883)"/>
+        </g>
+        <g filter="url(#d)">
+            <ellipse cx="5.508" cy="30.487" fill="#7e14ff" rx="5.508" ry="30.487"
+                     style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1"
+                     transform="rotate(89.814 -25.913 -14.639)scale(1 -1)"/>
+        </g>
+        <g filter="url(#e)">
+            <ellipse cx="5.508" cy="30.599" fill="#7e14ff" rx="5.508" ry="30.599"
+                     style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1"
+                     transform="rotate(89.814 -32.644 -3.334)scale(1 -1)"/>
+        </g>
+        <g filter="url(#f)">
+            <ellipse cx="5.508" cy="30.599" fill="#7e14ff" rx="5.508" ry="30.599"
+                     style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1"
+                     transform="matrix(.00324 1 1 -.00324 -34.34 30.47)"/>
+        </g>
+        <g filter="url(#g)">
+            <ellipse cx="14.072" cy="22.078" fill="#ede6ff" rx="14.072" ry="22.078"
+                     style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1"
+                     transform="rotate(93.35 24.506 48.493)scale(-1 1)"/>
+        </g>
+        <g filter="url(#h)">
+            <ellipse cx="3.47" cy="21.501" fill="#7e14ff" rx="3.47" ry="21.501"
+                     style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1"
+                     transform="rotate(89.009 28.708 47.59)scale(-1 1)"/>
+        </g>
+        <g filter="url(#i)">
+            <ellipse cx="3.47" cy="21.501" fill="#7e14ff" rx="3.47" ry="21.501"
+                     style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1"
+                     transform="rotate(89.009 28.708 47.59)scale(-1 1)"/>
+        </g>
+        <g filter="url(#j)">
+            <ellipse cx=".387" cy="8.972" fill="#7e14ff" rx="4.407" ry="29.108"
+                     style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1"
+                     transform="rotate(39.51 .387 8.972)"/>
+        </g>
+        <g filter="url(#k)">
+            <ellipse cx="47.523" cy="-6.092" fill="#7e14ff" rx="4.407" ry="29.108"
+                     style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1"
+                     transform="rotate(37.892 47.523 -6.092)"/>
+        </g>
+        <g filter="url(#l)">
+            <ellipse cx="41.412" cy="6.333" fill="#47bfff" rx="5.971" ry="9.665"
+                     style="fill:#47bfff;fill:color(display-p3 .2799 .748 1);fill-opacity:1"
+                     transform="rotate(37.892 41.412 6.333)"/>
+        </g>
+        <g filter="url(#m)">
+            <ellipse cx="-1.879" cy="38.332" fill="#7e14ff" rx="4.407" ry="29.108"
+                     style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1"
+                     transform="rotate(37.892 -1.88 38.332)"/>
+        </g>
+        <g filter="url(#n)">
+            <ellipse cx="-1.879" cy="38.332" fill="#7e14ff" rx="4.407" ry="29.108"
+                     style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1"
+                     transform="rotate(37.892 -1.88 38.332)"/>
+        </g>
+        <g filter="url(#o)">
+            <ellipse cx="35.651" cy="29.907" fill="#7e14ff" rx="4.407" ry="29.108"
+                     style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1"
+                     transform="rotate(37.892 35.651 29.907)"/>
+        </g>
+        <g filter="url(#p)">
+            <ellipse cx="38.418" cy="32.4" fill="#47bfff" rx="5.971" ry="15.297"
+                     style="fill:#47bfff;fill:color(display-p3 .2799 .748 1);fill-opacity:1"
+                     transform="rotate(37.892 38.418 32.4)"/>
+        </g>
+    </g>
+    <defs>
+        <filter id="b" width="60.045" height="41.654" x="-19.77" y="16.149" color-interpolation-filters="sRGB"
+                filterUnits="userSpaceOnUse">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+            <feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/>
+        </filter>
+        <filter id="c" width="90.34" height="51.437" x="-54.613" y="-7.533" color-interpolation-filters="sRGB"
+                filterUnits="userSpaceOnUse">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+            <feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/>
+        </filter>
+        <filter id="d" width="79.355" height="29.4" x="-49.64" y="2.03" color-interpolation-filters="sRGB"
+                filterUnits="userSpaceOnUse">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+            <feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/>
+        </filter>
+        <filter id="e" width="79.579" height="29.4" x="-45.045" y="20.029" color-interpolation-filters="sRGB"
+                filterUnits="userSpaceOnUse">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+            <feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/>
+        </filter>
+        <filter id="f" width="79.579" height="29.4" x="-43.513" y="21.178" color-interpolation-filters="sRGB"
+                filterUnits="userSpaceOnUse">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+            <feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/>
+        </filter>
+        <filter id="g" width="74.749" height="58.852" x="15.756" y="-17.901" color-interpolation-filters="sRGB"
+                filterUnits="userSpaceOnUse">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+            <feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/>
+        </filter>
+        <filter id="h" width="61.377" height="25.362" x="23.548" y="2.284" color-interpolation-filters="sRGB"
+                filterUnits="userSpaceOnUse">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+            <feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/>
+        </filter>
+        <filter id="i" width="61.377" height="25.362" x="23.548" y="2.284" color-interpolation-filters="sRGB"
+                filterUnits="userSpaceOnUse">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+            <feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/>
+        </filter>
+        <filter id="j" width="56.045" height="63.649" x="-27.636" y="-22.853" color-interpolation-filters="sRGB"
+                filterUnits="userSpaceOnUse">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+            <feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/>
+        </filter>
+        <filter id="k" width="54.814" height="64.646" x="20.116" y="-38.415" color-interpolation-filters="sRGB"
+                filterUnits="userSpaceOnUse">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+            <feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/>
+        </filter>
+        <filter id="l" width="33.541" height="35.313" x="24.641" y="-11.323" color-interpolation-filters="sRGB"
+                filterUnits="userSpaceOnUse">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+            <feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/>
+        </filter>
+        <filter id="m" width="54.814" height="64.646" x="-29.286" y="6.009" color-interpolation-filters="sRGB"
+                filterUnits="userSpaceOnUse">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+            <feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/>
+        </filter>
+        <filter id="n" width="54.814" height="64.646" x="-29.286" y="6.009" color-interpolation-filters="sRGB"
+                filterUnits="userSpaceOnUse">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+            <feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/>
+        </filter>
+        <filter id="o" width="54.814" height="64.646" x="8.244" y="-2.416" color-interpolation-filters="sRGB"
+                filterUnits="userSpaceOnUse">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+            <feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/>
+        </filter>
+        <filter id="p" width="39.409" height="43.623" x="18.713" y="10.588" color-interpolation-filters="sRGB"
+                filterUnits="userSpaceOnUse">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+            <feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/>
+        </filter>
+    </defs>
+</svg>
+
+================
+File: README.md
+================
+# React Device Inspector
+
+![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue)
+
+React Device Inspector is a highly optimized, strictly-typed React hook that empowers developers with detailed insights
+into user devices and browser configurations. It leverages modern browser APIs to provide a wide array of information,
+making it invaluable for tasks such as responsive design, feature detection, analytics, and building inclusive,
+ADA-compliant user experiences.
+
+Rebuilt from the ground up for 2026, it uses an atomic hook architecture to prevent cascading renders and supports
+modern Vite/Next.js environments seamlessly.
+
+## Installation
+
+```bash
+npm install react-device-inspector ua-parser-js
+```
+
+## Quick Start
+
+Wrap your application in the `DeviceInspectorProvider` and consume the data using `useDeviceInspector()`.
+
+```tsx
+import React from 'react';
+import { DeviceInspectorProvider, useDeviceInspector } from 'react-device-inspector';
+
+const Dashboard = () => {
+    const { browserInfo, deviceType, onlineStatus } = useDeviceInspector();
+
+    return (
+        <div>
+            <h2>System Status</h2>
+            <p>Browser: {browserInfo?.name} {browserInfo?.version}</p>
+            <p>Device: {deviceType}</p>
+            <p>Status: {onlineStatus ? 'Online' : 'Offline'}</p>
+        </div>
+    );
+};
+
+const App = () => {
+    return (
+        // Enable optional hardware sensors
+        <DeviceInspectorProvider options={{batteryInfo: true, locationInfo: true}}>
+            <Dashboard/>
+        </DeviceInspectorProvider>
+    );
+};
+
+export default App;
+```
+
+## API Reference: Returned Data
+
+Calling `useDeviceInspector()` returns a comprehensive state object containing the following categories of data:
+
+### 1. Core Browser & Device Information
+
+* **`browserInfo`**:
+  * `name`: Browser name (e.g., "Chrome", "Firefox", "Safari").
+  * `version`: Browser version.
+  * `os`: Operating system (e.g., "Windows", "MacOS", "iOS", "Android").
+  * `osVersion`: Operating system version.
+  * `engine`: Browser engine (e.g., "Blink", "Gecko", "WebKit").
+  * `language`: User's preferred language (e.g., "en-US").
+  * `cookieEnabled`: Boolean indicating if cookies are enabled.
+  * `doNotTrack`: Boolean indicating if "Do Not Track" is enabled.
+  * `vendor`: Browser vendor.
+* **`deviceType`**: Detects the user's device form factor: `'mobile'`, `'tablet'`, `'desktop'`, or `'unknown'`.
+
+### 2. Screen & Accessibility
+
+* **`screenInfo`**:
+  * `width`: Screen width in pixels.
+  * `height`: Screen height in pixels.
+  * `pixelRatio`: Device pixel ratio (e.g., 2 for Retina displays).
+* **`screenOrientation`**: Current orientation (`'portrait'`, `'landscape'`, `'unknown'`).
+* **`colorGamut`**: Detected color gamut (`'srgb'`, `'p3'`, `'rec2020'`, `'unknown'`).
+* **`darkModePreference`**: Boolean indicating if the user prefers dark mode.
+* **`accessibilityFeatures`**:
+  * `highContrast`: Boolean indicating if high contrast mode is active.
+  * `reducedMotion`: Boolean indicating if reduced motion is preferred.
+  * `screenReader`: Boolean indicating if speech synthesis is active.
+  * `textSize`: The computed font size of the document element.
+  * `contrastPreference`: User's contrast preference (`'more'`, `'less'`, `null`).
+  * `colorBlindMode`: Detected color scheme preference (`'light'`, `'dark'`, `null`).
+  * `invertColors`: Boolean indicating if colors are inverted.
+  * `reducedTransparency`: Boolean indicating if reduced transparency is preferred.
+
+### 3. Hardware & Media Capabilities
+
+* **`hardwareCapabilities`**: Availability status (`'available'`, `'not-detected'`, `'api-not-supported'`, `'error'`)
+  for:
+  * `camera`, `microphone`, `speaker`
+  * `bluetooth`, `usb`, `nfc`
+* **`graphicsInfo`**:
+  * `renderer`: Graphics renderer (e.g., "ANGLE (NVIDIA GeForce RTX 3080)").
+  * `vendor`: Graphics vendor.
+  * `webGLVersion`: WebGL version ("1.0" or "2.0").
+  * `maxTextureSize`: Maximum texture size supported by WebGL.
+* **`mediaCapabilities`**:
+  * `videoCodecs`: Array of supported video codecs (e.g., `[{ codec: 'h264', support: 'full' }]`).
+  * `audioCodecs`: Array of supported audio codecs.
+* **`fontAvailability`**: Lists of detected fonts available on the user's system categorized by `standard`, `system`,
+  and `web`.
+* **`vibrationSupport`**: Boolean indicating if the Vibration API is supported.
+* **`pushNotificationSupport`**: Boolean indicating if push notifications are supported.
+
+### 4. Network & Performance
+
+* **`networkInfo`**:
+  * `effectiveType`: Effective connection type (e.g., "4g").
+  * `downlink`: Estimated download speed in Mbps.
+  * `rtt`: Estimated round-trip time in ms.
+  * `saveData`: Boolean indicating if data saving is enabled.
+* **`performanceMetrics`**: Navigation timing metrics in milliseconds:
+  * `loadTime`, `domContentLoaded`, `firstPaint`, `firstContentfulPaint`, `ttfb` (Time to First Byte),
+    `domInteractive`, `domComplete`.
+* **`memoryUsage`**:
+  * `jsHeapSizeLimit`, `totalJSHeapSize`, `usedJSHeapSize` (in bytes).
+* **`storageUsage`**: Size of `localStorage` and `sessionStorage` in characters/bytes.
+* **`cookieUsage`**: Total `count` and `size` (in bytes) of active cookies.
+
+### 5. Device Sensors (Requires Configuration Opt-In)
+
+* **`batteryInfo`**:
+  * `level`: Battery level (0.0 to 1.0).
+  * `charging`: Boolean indicating if the battery is currently charging.
+* **`locationInfo`**:
+  * `latitude`, `longitude`, `accuracy` (in meters).
+* **`deviceOrientation`**: Gyroscope data (`alpha`, `beta`, `gamma` in degrees).
+* **`deviceMotion`**: Accelerometer data (`x`, `y`, `z`, `interval`, `acceleration`, `rotationRate`).
+* **`requestSensorPermission`**: Async helper to request iOS 13+ motion/orientation permissions on user interaction.
+
+### 6. System Features & Fingerprinting
+
+* **`onlineStatus`**: Real-time boolean indicating network connectivity.
+* **`languagePreference`**: Real-time tracking of the user's system language.
+* **`deviceFingerprint`**: A unique, Base64-encoded hash generated from browser characteristics.
+* **`featureSupport`**: Boolean flags indicating support for:
+  * `webGL`, `webGL2`, `webWorkers`, `localStorage`, `sessionStorage`, `geolocation`, `webSockets`, `webRTC`,
+    `touchEvents`, `clipboard`, `webP`, `webAssembly`, `indexedDB`, `serviceWorker`.
+
+## Configuration
+
+The `DeviceInspectorProvider` accepts an optional `options` object to enable features that actively poll the system or
+require explicit user permission prompts.
+
+tsx
+<DeviceInspectorProvider (accelerometer) (gyroscope) // API DeviceMotion DeviceOrientation Enables Geolocation Prompts access batteryInfo: for listeners locationInfo: motionInfo: navigator.getBattery() options="{{" orientationInfo: polling the true, user }}>
+    <App/>
+</DeviceInspectorProvider>
+
+
+## Modular Architecture (Advanced)
+
+Under the hood, `useDeviceInspector` aggregates several atomic hooks. If you want to avoid React Context entirely or
+minimize your bundle size, you can import and use the atomic hooks directly:
+
+```tsx
+import {
+    useBrowserInfo,
+    useScreenAndAccessibility,
+    useHardwareAndMedia,
+    useNetworkAndPerformance,
+    useDeviceSensors,
+    useSystemFeatures
+} from 'react-device-inspector/hooks';
+```
+
+## Browser Support
+
+React Device Inspector supports modern browsers (Chrome, Firefox, Safari, Edge). It is designed to degrade gracefully,
+returning `null` or fallback values when a feature is unsupported or restricted by privacy settings (like strict
+incognito modes).
+
+## License
+
+MIT License. Copyright (c) 2026 Alexander Schneider.
+
+================
+File: src/App.tsx
+================
+// src/App.tsx
+import { Suspense } from 'react';
+import { DeviceInspectorProvider, useDeviceInspector, ErrorBoundary } from './lib';
+
+const Dashboard = () => {
+    const {
+        browserInfo,
+        deviceType,
+        screenInfo,
+        onlineStatus,
+        darkModePreference,
+        batteryInfo,
+        locationInfo,
+        deviceFingerprint,
+        networkInfo,
+        hardwareCapabilities,
+        screenOrientation,
+        requestSensorPermission,
+    } = useDeviceInspector();
+
+    return (
+        <div style={{ padding: '20px', fontFamily: 'system-ui, -apple-system, sans-serif', textAlign: 'left' }}>
+            <h2 style={{ borderBottom: '2px solid #4CAF50', paddingBottom: '10px' }}>
+                React Device Inspector - Live Demo
+            </h2>
+
+            <div
+                style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))',
+                    gap: '20px',
+                    marginTop: '20px',
+                }}
+            >
+                <div style={{ backgroundColor: '#f8f9fa', color: '#16171d', padding: '15px', borderRadius: '8px' }}>
+                    <h3>Browser Info</h3>
+                    {browserInfo ? (
+                        <ul style={{ margin: 0, paddingLeft: '20px' }}>
+                            <li><strong>Name:</strong> {browserInfo.name}</li>
+                            <li><strong>Version:</strong> {browserInfo.version}</li>
+                            <li><strong>OS:</strong> {browserInfo.os} {browserInfo.osVersion}</li>
+                            <li><strong>Engine:</strong> {browserInfo.engine}</li>
+                            <li><strong>Language:</strong> {browserInfo.language}</li>
+                        </ul>
+                    ) : (
+                        <p>Loading...</p>
+                    )}
+                </div>
+
+                <div style={{ backgroundColor: '#f8f9fa', color: '#16171d', padding: '15px', borderRadius: '8px' }}>
+                    <h3>Device & Screen</h3>
+                    <ul style={{ margin: 0, paddingLeft: '20px' }}>
+                        <li><strong>Type:</strong> <span style={{ textTransform: 'capitalize' }}>{deviceType}</span></li>
+                        <li><strong>Dimensions:</strong> {screenInfo.width}px x {screenInfo.height}px</li>
+                        <li>
+                            <strong>Orientation:</strong>{' '}
+                            <span style={{ textTransform: 'capitalize' }}>{screenOrientation}</span>
+                        </li>
+                        <li><strong>Pixel Ratio:</strong> {screenInfo.pixelRatio}</li>
+                        <li><strong>Dark Mode:</strong> {darkModePreference ? 'Enabled' : 'Disabled'}</li>
+                    </ul>
+                </div>
+
+                <div style={{ backgroundColor: '#f8f9fa', color: '#16171d', padding: '15px', borderRadius: '8px' }}>
+                    <h3>Connectivity & Status</h3>
+                    <ul style={{ margin: 0, paddingLeft: '20px' }}>
+                        <li>
+                            <strong>Online:</strong>
+                            <span
+                                style={{
+                                    color: onlineStatus ? 'green' : 'red',
+                                    fontWeight: 'bold',
+                                    marginLeft: '5px',
+                                }}
+                            >
+                                {onlineStatus ? 'YES' : 'NO'}
+                            </span>
+                        </li>
+                        <li>
+                            <strong>Fingerprint Hash:</strong> <br />
+                            <span style={{ wordBreak: 'break-all', fontSize: '0.9em' }}>
+                                {deviceFingerprint || 'Generating...'}
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div style={{ backgroundColor: '#f8f9fa', color: '#16171d', padding: '15px', borderRadius: '8px' }}>
+                    <h3>Hardware Capabilities</h3>
+                    <ul style={{ margin: 0, paddingLeft: '20px' }}>
+                        <li><strong>Camera:</strong> {hardwareCapabilities.camera}</li>
+                        <li><strong>Microphone:</strong> {hardwareCapabilities.microphone}</li>
+                        <li><strong>Speaker:</strong> {hardwareCapabilities.speaker}</li>
+                    </ul>
+                </div>
+
+                <div style={{ backgroundColor: '#f8f9fa', color: '#16171d', padding: '15px', borderRadius: '8px' }}>
+                    <h3>Sensors (Requires Opt-In Options)</h3>
+                    <ul style={{ margin: 0, paddingLeft: '20px' }}>
+                        <li>
+                            <strong>Battery:</strong>{' '}
+                            {batteryInfo.level !== null ? `${(batteryInfo.level * 100).toFixed(0)}%` : 'N/A'}
+                            {batteryInfo.charging ? ' ⚡' : ''}
+                        </li>
+                        <li>
+                            <strong>Location:</strong>{' '}
+                            {locationInfo.latitude !== null
+                                ? `${locationInfo.latitude.toFixed(4)}, ${locationInfo.longitude?.toFixed(4)}`
+                                : 'Denied/Unavailable'}
+                        </li>
+                    </ul>
+                    <button
+                        type="button"
+                        onClick={() => void requestSensorPermission()}
+                        style={{ marginTop: '10px', padding: '6px 12px', cursor: 'pointer' }}
+                    >
+                        Enable Motion & Orientation Sensors
+                    </button>
+                </div>
+
+                <div style={{ backgroundColor: '#f8f9fa', color: '#16171d', padding: '15px', borderRadius: '8px' }}>
+                    <h3>Network</h3>
+                    <ul style={{ margin: 0, paddingLeft: '20px' }}>
+                        <li><strong>Connection:</strong> {networkInfo?.effectiveType || 'Unknown'}</li>
+                        <li>
+                            <strong>Downlink:</strong>{' '}
+                            {networkInfo?.downlink ? `${networkInfo.downlink} Mbps` : 'Unknown'}
+                        </li>
+                        <li><strong>Ping (RTT):</strong> {networkInfo?.rtt ? `${networkInfo.rtt} ms` : 'Unknown'}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+const App = () => {
+    return (
+        <ErrorBoundary>
+            <DeviceInspectorProvider options={{ batteryInfo: true, locationInfo: true }}>
+                <Suspense fallback={<div>Loading Inspector...</div>}>
+                    <Dashboard />
+                </Suspense>
+            </DeviceInspectorProvider>
+        </ErrorBoundary>
+    );
+};
+
+export default App;
+
+================
+File: src/index.css
+================
+:root {
+    --text: #6b6375;
+    --text-h: #08060d;
+    --bg: #fff;
+    --border: #e5e4e7;
+    --code-bg: #f4f3ec;
+    --accent: #aa3bff;
+    --accent-bg: rgba(170, 59, 255, 0.1);
+    --accent-border: rgba(170, 59, 255, 0.5);
+    --social-bg: rgba(244, 243, 236, 0.5);
+    --shadow: rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+
+    --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+    --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+    --mono: ui-monospace, Consolas, monospace;
+
+    font: 18px/145% var(--sans);
+    letter-spacing: 0.18px;
+    color-scheme: light dark;
+    color: var(--text);
+    background: var(--bg);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+
+    @media (max-width: 1024px) {
+        font-size: 16px;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --text: #9ca3af;
+        --text-h: #f3f4f6;
+        --bg: #16171d;
+        --border: #2e303a;
+        --code-bg: #1f2028;
+        --accent: #c084fc;
+        --accent-bg: rgba(192, 132, 252, 0.15);
+        --accent-border: rgba(192, 132, 252, 0.5);
+        --social-bg: rgba(47, 48, 58, 0.5);
+        --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+    }
+
+    #social .button-icon {
+        filter: invert(1) brightness(2);
+    }
+}
+
+#root {
+    width: 1126px;
+    max-width: 100%;
+    margin: 0 auto;
+    text-align: center;
+    border-inline: 1px solid var(--border);
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+h1,
+h2 {
+    font-family: var(--heading);
+    font-weight: 500;
+    color: var(--text-h);
+}
+
+h1 {
+    font-size: 56px;
+    letter-spacing: -1.68px;
+    margin: 32px 0;
+    @media (max-width: 1024px) {
+        font-size: 36px;
+        margin: 20px 0;
+    }
+}
+
+h2 {
+    font-size: 24px;
+    line-height: 118%;
+    letter-spacing: -0.24px;
+    margin: 0 0 8px;
+    @media (max-width: 1024px) {
+        font-size: 20px;
+    }
+}
+
+p {
+    margin: 0;
+}
+
+code,
+.counter {
+    font-family: var(--mono);
+    display: inline-flex;
+    border-radius: 4px;
+    color: var(--text-h);
+}
+
+code {
+    font-size: 15px;
+    line-height: 135%;
+    padding: 4px 8px;
+    background: var(--code-bg);
+}
+
+================
+File: src/lib/components/ErrorBoundary.tsx
+================
+import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { logger } from '../utils/logger';
+
+interface Props {
+    children: ReactNode;
+    fallback?: ReactNode;
+}
+
+interface State {
+    hasError: boolean;
+}
+
+export class ErrorBoundary extends Component<Props, State> {
+    public state: State = { hasError: false };
+
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    public static getDerivedStateFromError(_: Error): State {
+        return { hasError: true };
+    }
+
+    public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+        logger.error('ErrorBoundary caught an error:', error, errorInfo);
+    }
+
+    public render() {
+        if (this.state.hasError) {
+            return (
+                this.props.fallback || (
+                    <div style={{ padding: '20px', color: 'red', fontFamily: 'sans-serif' }}>
+                        <h2>Something went wrong.</h2>
+                        <p>The device inspector encountered an unexpected error. Please try refreshing the page.</p>
+                    </div>
+                )
+            );
+        }
+
+        return this.props.children;
+    }
+}
+
+================
+File: src/lib/hooks/index.ts
+================
+export { useBrowserInfo } from './useBrowserInfo';
+export { useScreenAndAccessibility } from './useScreenAndAccessibility';
+export { useHardwareAndMedia } from './useHardwareAndMedia';
+export { useNetworkAndPerformance } from './useNetworkAndPerformance';
+export { useDeviceSensors } from './useDeviceSensors';
+export { useSystemFeatures } from './useSystemFeatures';
+
+================
+File: src/lib/hooks/useBrowserInfo.ts
+================
+import { useState } from 'react';
+import { UAParser } from 'ua-parser-js';
+import type { BrowserInfo, DeviceType } from '../types';
+
+interface ParsedBrowserState {
+    browserInfo: BrowserInfo | null;
+    deviceType: DeviceType;
+}
+
+const parseBrowserAndDevice = (): ParsedBrowserState => {
+    if (typeof window === 'undefined' || typeof navigator === 'undefined') {
+        return { browserInfo: null, deviceType: 'unknown' };
+    }
+
+    const parser = new UAParser(navigator.userAgent);
+    const result = parser.getResult();
+
+    const browserInfo: BrowserInfo = {
+        name: result.browser.name || 'Unknown',
+        version: result.browser.version || 'Unknown',
+        os: result.os.name || 'Unknown',
+        osVersion: result.os.version || 'Unknown',
+        engine: result.engine.name || 'Unknown',
+        language: navigator.language || 'en-US',
+        cookieEnabled: Boolean(navigator.cookieEnabled),
+        doNotTrack: navigator.doNotTrack === '1' || navigator.doNotTrack === 'yes',
+        vendor: navigator.vendor || 'Unknown',
+    };
+
+    const rawType = result.device.type;
+    let deviceType: DeviceType = 'desktop';
+
+    // Handle iPadOS 13+ reporting as desktop macOS
+    const isIpadOS =
+        (navigator.platform === 'MacIntel' || /Macintosh/i.test(navigator.userAgent)) &&
+        typeof navigator.maxTouchPoints === 'number' &&
+        navigator.maxTouchPoints > 1;
+
+    if (isIpadOS) {
+        deviceType = 'tablet';
+    } else if (rawType === 'mobile' || rawType === 'tablet') {
+        deviceType = rawType;
+    } else if (rawType === 'smarttv' || rawType === 'console' || rawType === 'wearable' || rawType === 'embedded') {
+        deviceType = 'unknown';
+    }
+
+    return { browserInfo, deviceType };
+};
+
+export const useBrowserInfo = () => {
+    const [{ browserInfo, deviceType }] = useState<ParsedBrowserState>(parseBrowserAndDevice);
+
+    return { browserInfo, deviceType };
+};
+
+================
+File: src/lib/hooks/useDeviceSensors.ts
+================
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { BatteryInfo, DeviceMotion, DeviceOrientation, LocationInfo, SensorOptions } from '../types';
+import { logger } from '../utils/logger';
+
+interface BatteryManager extends EventTarget {
+    level: number;
+    charging: boolean;
+    addEventListener(type: 'levelchange' | 'chargingchange', listener: EventListener): void;
+    removeEventListener(type: 'levelchange' | 'chargingchange', listener: EventListener): void;
+}
+
+interface NavigatorWithBattery extends Navigator {
+    getBattery?: () => Promise<BatteryManager>;
+}
+
+interface DeviceSensorEventConstructor {
+    requestPermission?: () => Promise<'granted' | 'denied' | 'default'>;
+}
+
+export const useDeviceSensors = (options: SensorOptions = {}) => {
+    const isBrowser = typeof window !== 'undefined';
+
+    const [batteryInfo, setBatteryInfo] = useState<BatteryInfo>({ level: null, charging: null });
+    const [locationInfo, setLocationInfo] = useState<LocationInfo>({ latitude: null, longitude: null, accuracy: null });
+    const [deviceOrientation, setDeviceOrientation] = useState<DeviceOrientation>({
+        alpha: null,
+        beta: null,
+        gamma: null,
+    });
+    const [deviceMotion, setDeviceMotion] = useState<DeviceMotion>({
+        x: null,
+        y: null,
+        z: null,
+        interval: null,
+        acceleration: null,
+        rotationRate: null,
+    });
+
+    // Custom throttle to prevent React from freezing during 60fps motion events
+    const throttleTimers = useRef<Record<string, number>>({});
+    const throttle = useCallback((key: string, fn: () => void, delay = 100) => {
+        if (throttleTimers.current[key] !== undefined) return;
+        fn();
+        throttleTimers.current[key] = window.setTimeout(() => {
+            delete throttleTimers.current[key];
+        }, delay);
+    }, []);
+
+    const handleOrientation = useCallback((event: DeviceOrientationEvent) => {
+        throttle('orientation', () => {
+            setDeviceOrientation({ alpha: event.alpha, beta: event.beta, gamma: event.gamma });
+        }, 100);
+    }, [throttle]);
+
+    const handleMotion = useCallback((event: DeviceMotionEvent) => {
+        if (!event.accelerationIncludingGravity) return;
+
+        throttle('motion', () => {
+            setDeviceMotion({
+                x: event.accelerationIncludingGravity?.x ?? null,
+                y: event.accelerationIncludingGravity?.y ?? null,
+                z: event.accelerationIncludingGravity?.z ?? null,
+                interval: event.interval ?? null,
+                acceleration: event.acceleration
+                    ? { x: event.acceleration.x, y: event.acceleration.y, z: event.acceleration.z }
+                    : null,
+                rotationRate: event.rotationRate
+                    ? { alpha: event.rotationRate.alpha, beta: event.rotationRate.beta, gamma: event.rotationRate.gamma }
+                    : null,
+            });
+        }, 100);
+    }, [throttle]);
+
+    /**
+     * Explicitly requests iOS 13+ DeviceOrientation and DeviceMotion permissions.
+     * Must be invoked inside a user gesture handler (e.g., button onClick).
+     */
+    const requestSensorPermission = useCallback(async (): Promise<boolean> => {
+        if (!isBrowser) return false;
+        let granted = true;
+
+        const DeviceOrientationEventObj = window.DeviceOrientationEvent as unknown as DeviceSensorEventConstructor | undefined;
+        const DeviceMotionEventObj = window.DeviceMotionEvent as unknown as DeviceSensorEventConstructor | undefined;
+
+        try {
+            if (DeviceOrientationEventObj && typeof DeviceOrientationEventObj.requestPermission === 'function') {
+                const res = await DeviceOrientationEventObj.requestPermission();
+                if (res === 'granted') {
+                    window.addEventListener('deviceorientation', handleOrientation);
+                } else {
+                    granted = false;
+                }
+            } else {
+                window.addEventListener('deviceorientation', handleOrientation);
+            }
+
+            if (DeviceMotionEventObj && typeof DeviceMotionEventObj.requestPermission === 'function') {
+                const res = await DeviceMotionEventObj.requestPermission();
+                if (res === 'granted') {
+                    window.addEventListener('devicemotion', handleMotion);
+                } else {
+                    granted = false;
+                }
+            } else {
+                window.addEventListener('devicemotion', handleMotion);
+            }
+        } catch (error) {
+            logger.debug('Sensor permission request failed', error);
+            return false;
+        }
+
+        return granted;
+    }, [isBrowser, handleOrientation, handleMotion]);
+
+    useEffect(() => {
+        if (!isBrowser) return;
+        let isMounted = true;
+        let batteryInstance: BatteryManager | null = null;
+        let updateBattery: (() => void) | null = null;
+
+        // 1. Battery Status (Properly cleaned up on unmount)
+        const nav = navigator as NavigatorWithBattery;
+        if (options.batteryInfo && nav.getBattery) {
+            nav.getBattery()
+                .then((battery) => {
+                    if (!isMounted) return;
+                    batteryInstance = battery;
+                    updateBattery = () => {
+                        if (isMounted) {
+                            setBatteryInfo({ level: battery.level, charging: battery.charging });
+                        }
+                    };
+
+                    updateBattery();
+                    battery.addEventListener('levelchange', updateBattery);
+                    battery.addEventListener('chargingchange', updateBattery);
+                })
+                .catch((error: unknown) => {
+                    logger.debug('Battery API blocked or unavailable', error);
+                });
+        }
+
+        // 2. Geolocation (Only if explicitly requested)
+        if (options.locationInfo && 'geolocation' in navigator) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    if (isMounted) {
+                        setLocationInfo({
+                            latitude: position.coords.latitude,
+                            longitude: position.coords.longitude,
+                            accuracy: position.coords.accuracy,
+                        });
+                    }
+                },
+                (error) => {
+                    logger.warn('Location access denied or unavailable.', error);
+                },
+                { enableHighAccuracy: false, maximumAge: 30000, timeout: 10000 }
+            );
+        }
+
+        // 3. Device Orientation (Opt-in, and skips auto-prompt if iOS gesture is required)
+        if (options.orientationInfo) {
+            const DeviceOrientationEventObj = window.DeviceOrientationEvent as unknown as DeviceSensorEventConstructor | undefined;
+            if (!DeviceOrientationEventObj || typeof DeviceOrientationEventObj.requestPermission !== 'function') {
+                window.addEventListener('deviceorientation', handleOrientation);
+            }
+        }
+
+        // 4. Device Motion (Opt-in, and skips auto-prompt if iOS gesture is required)
+        if (options.motionInfo) {
+            const DeviceMotionEventObj = window.DeviceMotionEvent as unknown as DeviceSensorEventConstructor | undefined;
+            if (!DeviceMotionEventObj || typeof DeviceMotionEventObj.requestPermission !== 'function') {
+                window.addEventListener('devicemotion', handleMotion);
+            }
+        }
+
+        const currentTimers = throttleTimers.current;
+
+        return () => {
+            isMounted = false;
+            if (batteryInstance && updateBattery) {
+                batteryInstance.removeEventListener('levelchange', updateBattery);
+                batteryInstance.removeEventListener('chargingchange', updateBattery);
+            }
+            window.removeEventListener('deviceorientation', handleOrientation);
+            window.removeEventListener('devicemotion', handleMotion);
+
+            // Cleanup any pending throttle timeouts
+            Object.values(currentTimers).forEach(clearTimeout);
+        };
+    }, [
+        isBrowser,
+        options.batteryInfo,
+        options.locationInfo,
+        options.orientationInfo,
+        options.motionInfo,
+        handleOrientation,
+        handleMotion,
+    ]);
+
+    return {
+        batteryInfo,
+        locationInfo,
+        deviceOrientation,
+        deviceMotion,
+        requestSensorPermission,
+    };
+};
+
+================
+File: src/lib/hooks/useHardwareAndMedia.ts
+================
+import { useEffect, useState } from 'react';
+import { logger } from '../utils/logger';
+import { getCachedOrFetch } from '../utils/cache';
+import type { FontAvailability, GraphicsInfo, HardwareCapabilities, MediaCapabilities } from '../types';
+
+export const inspectGraphicsCapabilities = (): GraphicsInfo & { webGL: boolean; webGL2: boolean } => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+        return { renderer: null, vendor: null, webGLVersion: null, maxTextureSize: null, webGL: false, webGL2: false };
+    }
+
+    try {
+        const canvas = document.createElement('canvas');
+        let gl2: WebGL2RenderingContext | null = null;
+        let gl1: WebGLRenderingContext | null = null;
+
+        if (window.WebGL2RenderingContext) {
+            gl2 = canvas.getContext('webgl2') as WebGL2RenderingContext | null;
+        }
+        if (!gl2 && window.WebGLRenderingContext) {
+            gl1 = (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')) as WebGLRenderingContext | null;
+        }
+
+        const activeGl = gl2 || gl1;
+        if (!activeGl) {
+            return { renderer: null, vendor: null, webGLVersion: null, maxTextureSize: null, webGL: false, webGL2: false };
+        }
+
+        const debugInfo = activeGl.getExtension('WEBGL_debug_renderer_info');
+        let renderer = 'Unknown';
+        let vendor = 'Unknown';
+
+        if (debugInfo) {
+            renderer = activeGl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || 'Unknown';
+            vendor = activeGl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL) || 'Unknown';
+        }
+
+        const maxTextureSize = activeGl.getParameter(activeGl.MAX_TEXTURE_SIZE) ?? null;
+        const webGL2 = Boolean(gl2);
+        const webGLVersion = webGL2 ? '2.0' : '1.0';
+
+        // Release the WebGL context immediately to avoid exhausting browser limits
+        const loseContextExt = activeGl.getExtension('WEBGL_lose_context');
+        if (loseContextExt && typeof loseContextExt.loseContext === 'function') {
+            loseContextExt.loseContext();
+        }
+
+        return {
+            renderer,
+            vendor,
+            webGLVersion,
+            maxTextureSize,
+            webGL: true,
+            webGL2,
+        };
+    } catch {
+        return { renderer: null, vendor: null, webGLVersion: null, maxTextureSize: null, webGL: false, webGL2: false };
+    }
+};
+
+export const useHardwareAndMedia = () => {
+    const isBrowser = typeof window !== 'undefined';
+
+    const [hardwareCapabilities, setHardwareCapabilities] = useState<HardwareCapabilities>({
+        camera: 'unknown',
+        microphone: 'unknown',
+        speaker: 'unknown',
+        bluetooth: 'unknown',
+        usb: 'unknown',
+        nfc: 'unknown',
+    });
+
+    const [mediaCapabilities, setMediaCapabilities] = useState<MediaCapabilities>({
+        videoCodecs: [],
+        audioCodecs: [],
+    });
+
+    const [graphicsInfo, setGraphicsInfo] = useState<GraphicsInfo>({
+        renderer: null,
+        vendor: null,
+        webGLVersion: null,
+        maxTextureSize: null,
+    });
+
+    const [fontAvailability, setFontAvailability] = useState<FontAvailability>({
+        standard: [],
+        system: [],
+        web: [],
+    });
+
+    // Initialize to prevent cascading renders
+    const [vibrationSupport] = useState<boolean>(() => isBrowser && 'vibrate' in navigator);
+    const [pushNotificationSupport] = useState<boolean>(
+        () => isBrowser && 'Notification' in window && 'serviceWorker' in navigator
+    );
+
+    useEffect(() => {
+        if (!isBrowser) return;
+        let isMounted = true;
+        let fontTimerId: number | undefined;
+
+        const loadCachedData = async () => {
+            // 1. Fetch Hardware
+            const hardware = await getCachedOrFetch<HardwareCapabilities>('hardware', async () => {
+                let camera: HardwareCapabilities['camera'] = 'unknown';
+                let mic: HardwareCapabilities['microphone'] = 'unknown';
+                let speaker: HardwareCapabilities['speaker'] = 'unknown';
+
+                if (navigator.mediaDevices && typeof navigator.mediaDevices.enumerateDevices === 'function') {
+                    try {
+                        const devices = await navigator.mediaDevices.enumerateDevices();
+                        camera = devices.some(d => d.kind === 'videoinput') ? 'available' : 'not-detected';
+                        mic = devices.some(d => d.kind === 'audioinput') ? 'available' : 'not-detected';
+                        speaker = devices.some(d => d.kind === 'audiooutput') ? 'available' : 'not-detected';
+                    } catch (error) {
+                        logger.warn('Error enumerating hardware devices', error);
+                        camera = 'error';
+                        mic = 'error';
+                        speaker = 'error';
+                    }
+                } else {
+                    camera = 'api-not-supported';
+                    mic = 'api-not-supported';
+                    speaker = 'api-not-supported';
+                }
+
+                const nav = navigator as Navigator & {
+                    bluetooth?: unknown;
+                    usb?: unknown;
+                    nfc?: unknown;
+                };
+
+                const bluetooth = nav.bluetooth ? 'api-supported' : 'api-not-supported';
+                const usb = nav.usb ? 'api-supported' : 'api-not-supported';
+                const nfc = nav.nfc ? 'api-supported' : 'api-not-supported';
+
+                return { camera, microphone: mic, speaker, bluetooth, usb, nfc };
+            });
+
+            if (isMounted && hardware) setHardwareCapabilities(hardware);
+
+            // 2. Fetch Media
+            const media = await getCachedOrFetch<MediaCapabilities>('media', () => {
+                const videoTypes = [
+                    { codec: 'h264', type: 'video/mp4; codecs="avc1.42E01E"' },
+                    { codec: 'h265', type: 'video/mp4; codecs="hev1.1.6.L93.B0"' },
+                    { codec: 'vp8', type: 'video/webm; codecs="vp8"' },
+                    { codec: 'vp9', type: 'video/webm; codecs="vp9"' },
+                    { codec: 'av1', type: 'video/mp4; codecs="av01.0.05M.08"' },
+                ];
+                const audioTypes = [
+                    { codec: 'aac', type: 'audio/mp4; codecs="mp4a.40.2"' },
+                    { codec: 'opus', type: 'audio/ogg; codecs="opus"' },
+                    { codec: 'vorbis', type: 'audio/ogg; codecs="vorbis"' },
+                    { codec: 'mp3', type: 'audio/mpeg' },
+                    { codec: 'flac', type: 'audio/flac' },
+                ];
+
+                const vElement = document.createElement('video');
+                const aElement = document.createElement('audio');
+
+                const videoCodecs = videoTypes
+                    .map(v => ({ codec: v.codec, support: vElement.canPlayType ? vElement.canPlayType(v.type) : '' }))
+                    .filter(v => v.support !== '')
+                    .map(v => ({ codec: v.codec, support: v.support === 'probably' ? 'full' : 'partial' }));
+
+                const audioCodecs = audioTypes
+                    .map(a => ({ codec: a.codec, support: aElement.canPlayType ? aElement.canPlayType(a.type) : '' }))
+                    .filter(a => a.support !== '')
+                    .map(a => ({ codec: a.codec, support: a.support === 'probably' ? 'full' : 'partial' }));
+
+                return { videoCodecs, audioCodecs };
+            });
+
+            if (isMounted && media) setMediaCapabilities(media);
+
+            // 3. Fetch Graphics (Shared with useSystemFeatures to avoid extra WebGL contexts)
+            const graphics = await getCachedOrFetch('graphics', inspectGraphicsCapabilities);
+
+            if (isMounted && graphics) {
+                setGraphicsInfo({
+                    renderer: graphics.renderer,
+                    vendor: graphics.vendor,
+                    webGLVersion: graphics.webGLVersion,
+                    maxTextureSize: graphics.maxTextureSize,
+                });
+            }
+        };
+
+        loadCachedData();
+
+        // 4. Delayed Font Detections
+        const loadFonts = async () => {
+            const fonts = await getCachedOrFetch<FontAvailability>('fonts', () => {
+                const fontsToTest = [
+                    'Arial', 'Calibri', 'Cambria', 'Comic Sans MS', 'Courier New', 'Georgia',
+                    'Helvetica', 'Impact', 'Tahoma', 'Times New Roman', 'Trebuchet MS', 'Verdana',
+                    'Apple Color Emoji', 'Helvetica Neue', 'Menlo', 'San Francisco', 'SF Pro',
+                    'DejaVu Sans', 'DejaVu Sans Mono', 'DejaVu Serif', 'Liberation Sans', 'Ubuntu',
+                    'Roboto', 'Open Sans', 'Lato', 'Montserrat', 'Noto Sans', 'Source Sans Pro',
+                ];
+                const webFontNames = new Set(['Roboto', 'Open Sans', 'Lato', 'Montserrat', 'Noto Sans', 'Source Sans Pro']);
+                const available: string[] = [];
+
+                // Fast path: Use CSS Font Loading API if supported (avoids DOM layout thrashing)
+                if (typeof document.fonts?.check === 'function') {
+                    for (const font of fontsToTest) {
+                        try {
+                            if (document.fonts.check(`12px "${font}"`)) {
+                                available.push(font);
+                            }
+                        } catch {
+                            // Ignore malformed font check errors
+                        }
+                    }
+                } else if (document.body) {
+                    const baseFonts = ['monospace', 'sans-serif', 'serif'];
+                    const testString = 'mmmmmmmmmmlli';
+                    const testSize = '72px';
+
+                    const span = document.createElement('span');
+                    span.style.position = 'absolute';
+                    span.style.left = '-9999px';
+                    span.style.visibility = 'hidden';
+                    span.style.fontSize = testSize;
+                    span.textContent = testString;
+                    document.body.appendChild(span);
+
+                    const defaultWidths: Record<string, number> = {};
+                    for (const baseFont of baseFonts) {
+                        span.style.fontFamily = baseFont;
+                        defaultWidths[baseFont] = span.offsetWidth;
+                    }
+
+                    for (const font of fontsToTest) {
+                        let detected = false;
+                        for (const baseFont of baseFonts) {
+                            span.style.fontFamily = `'${font}', ${baseFont}`;
+                            if (span.offsetWidth !== defaultWidths[baseFont]) {
+                                detected = true;
+                                break;
+                            }
+                        }
+                        if (detected) available.push(font);
+                    }
+
+                    document.body.removeChild(span);
+                }
+
+                return {
+                    standard: available,
+                    system: available.filter(f => !webFontNames.has(f)),
+                    web: available.filter(f => webFontNames.has(f)),
+                };
+            });
+
+            if (isMounted && fonts) setFontAvailability(fonts);
+        };
+
+        if (document.readyState === 'complete') {
+            fontTimerId = window.setTimeout(loadFonts, 100);
+        } else {
+            window.addEventListener('load', loadFonts);
+        }
+
+        return () => {
+            isMounted = false;
+            if (fontTimerId !== undefined) {
+                clearTimeout(fontTimerId);
+            }
+            window.removeEventListener('load', loadFonts);
+        };
+    }, [isBrowser]);
+
+    return {
+        hardwareCapabilities,
+        mediaCapabilities,
+        graphicsInfo,
+        fontAvailability,
+        vibrationSupport,
+        pushNotificationSupport,
+    };
+};
+
+================
+File: src/lib/hooks/useNetworkAndPerformance.ts
+================
+import { useEffect, useState, useCallback } from 'react';
+import { logger } from '../utils/logger';
+import type { AnalyticsData, CookieUsage, MemoryUsage, NetworkInfo, PerformanceMetrics, StorageUsage } from '../types';
+
+const calculateStorageByteSize = (storage: Storage): number => {
+    let size = 0;
+    for (let i = 0; i < storage.length; i++) {
+        const key = storage.key(i);
+        if (key !== null) {
+            const val = storage.getItem(key) ?? '';
+            size += key.length + val.length;
+        }
+    }
+    return size;
+};
+
+export const useNetworkAndPerformance = () => {
+    const isBrowser = typeof window !== 'undefined';
+
+    const [networkInfo, setNetworkInfo] = useState<NetworkInfo | null>(null);
+    const [performanceMetrics, setPerformanceMetrics] = useState<PerformanceMetrics | null>(null);
+    const [performanceData, setPerformanceData] = useState<Record<string, number>>({});
+    const [memoryUsage, setMemoryUsage] = useState<MemoryUsage | null>(null);
+    const [storageUsage, setStorageUsage] = useState<StorageUsage | null>(null);
+    const [cookieUsage, setCookieUsage] = useState<CookieUsage | null>(null);
+    const [analyticsData, setAnalyticsData] = useState<AnalyticsData>({ pageViews: 1 });
+
+    const trackPageView = useCallback(() => {
+        setAnalyticsData(prev => ({ ...prev, pageViews: prev.pageViews + 1 }));
+    }, []);
+
+    useEffect(() => {
+        if (!isBrowser) return;
+        let loadTimerId: number | undefined;
+
+        // 1. Network Info Detection
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const nav = navigator as any;
+        const connection = nav.connection || nav.mozConnection || nav.webkitConnection;
+
+        const updateNetworkInfo = () => {
+            if (connection) {
+                setNetworkInfo({
+                    effectiveType: connection.effectiveType,
+                    downlink: connection.downlink,
+                    rtt: connection.rtt,
+                    saveData: connection.saveData,
+                    type: connection.type,
+                    downlinkMax: connection.downlinkMax,
+                });
+            }
+        };
+
+        updateNetworkInfo();
+
+        if (connection && typeof connection.addEventListener === 'function') {
+            connection.addEventListener('change', updateNetworkInfo);
+        }
+
+        // 2. Memory Info Detection
+        const updateMemory = () => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const perf = performance as any;
+            if (perf && perf.memory) {
+                setMemoryUsage({
+                    jsHeapSizeLimit: perf.memory.jsHeapSizeLimit,
+                    totalJSHeapSize: perf.memory.totalJSHeapSize,
+                    usedJSHeapSize: perf.memory.usedJSHeapSize,
+                });
+            }
+        };
+        updateMemory();
+
+        // 3. Storage & Cookies Detection
+        const analyzeStorageAndCookies = () => {
+            try {
+                setStorageUsage({
+                    localStorage: calculateStorageByteSize(window.localStorage),
+                    sessionStorage: calculateStorageByteSize(window.sessionStorage),
+                });
+            } catch (error) {
+                logger.debug('Storage access restricted', error);
+            }
+
+            try {
+                const rawCookies = document.cookie ? document.cookie.trim() : '';
+                const cookies = rawCookies ? rawCookies.split(';') : [];
+                setCookieUsage({
+                    count: cookies.length,
+                    size: cookies.reduce((acc, cookie) => acc + cookie.trim().length, 0),
+                });
+            } catch (error) {
+                logger.debug('Cookie access restricted', error);
+            }
+        };
+        analyzeStorageAndCookies();
+
+        // 4. Navigation Timing & Performance Metrics
+        const measurePerformance = () => {
+            try {
+                if (typeof performance.getEntriesByType !== 'function') return;
+                const navEntries = performance.getEntriesByType('navigation');
+                const paintEntries = performance.getEntriesByType('paint');
+
+                if (navEntries.length > 0) {
+                    const navEntry = navEntries[0] as PerformanceNavigationTiming;
+                    const firstPaint = paintEntries.find(e => e.name === 'first-paint')?.startTime;
+                    const firstContentfulPaint = paintEntries.find(e => e.name === 'first-contentful-paint')?.startTime;
+
+                    const loadTime =
+                        navEntry.loadEventEnd > 0 && navEntry.loadEventEnd >= navEntry.loadEventStart
+                            ? navEntry.loadEventEnd - navEntry.loadEventStart
+                            : undefined;
+
+                    const domContentLoaded =
+                        navEntry.domContentLoadedEventEnd > 0 &&
+                        navEntry.domContentLoadedEventEnd >= navEntry.domContentLoadedEventStart
+                            ? navEntry.domContentLoadedEventEnd - navEntry.domContentLoadedEventStart
+                            : undefined;
+
+                    setPerformanceMetrics({
+                        loadTime,
+                        domContentLoaded,
+                        firstPaint,
+                        firstContentfulPaint,
+                        ttfb: Math.max(0, navEntry.responseStart - navEntry.requestStart),
+                        domInteractive: Math.max(0, navEntry.domInteractive - navEntry.startTime),
+                        domComplete: navEntry.domComplete > 0 ? Math.max(0, navEntry.domComplete - navEntry.startTime) : undefined,
+                    });
+                }
+            } catch (error) {
+                logger.warn('Error measuring performance metrics', error);
+            }
+        };
+
+        const handleWindowLoad = () => {
+            // Defer by 0ms so loadEventEnd is finalized after the load event completes
+            loadTimerId = window.setTimeout(measurePerformance, 0);
+        };
+
+        if (document.readyState === 'complete') {
+            handleWindowLoad();
+        } else {
+            window.addEventListener('load', handleWindowLoad);
+        }
+
+        // 5. Async Performance Observer (LCP, FID, Paint)
+        const observers: PerformanceObserver[] = [];
+        if ('PerformanceObserver' in window) {
+            const typesToObserve = ['paint', 'largest-contentful-paint', 'first-input'];
+
+            for (const entryType of typesToObserve) {
+                try {
+                    const observer = new PerformanceObserver((list) => {
+                        const newEntries: Record<string, number> = {};
+                        for (const entry of list.getEntries()) {
+                            const key = entry.name || entry.entryType;
+                            newEntries[key] = entry.startTime;
+                        }
+                        setPerformanceData(prev => ({ ...prev, ...newEntries }));
+                    });
+
+                    observer.observe({ type: entryType, buffered: true });
+                    observers.push(observer);
+                } catch (error) {
+                    logger.debug(`PerformanceObserver unsupported for ${entryType}`, error);
+                }
+            }
+        }
+
+        return () => {
+            if (connection && typeof connection.removeEventListener === 'function') {
+                connection.removeEventListener('change', updateNetworkInfo);
+            }
+            if (loadTimerId !== undefined) {
+                clearTimeout(loadTimerId);
+            }
+            window.removeEventListener('load', handleWindowLoad);
+            observers.forEach(obs => obs.disconnect());
+        };
+    }, [isBrowser]);
+
+    return {
+        networkInfo,
+        performanceMetrics,
+        performanceData,
+        memoryUsage,
+        storageUsage,
+        cookieUsage,
+        analyticsData,
+        trackPageView,
+    };
+};
+
+================
+File: src/lib/hooks/useScreenAndAccessibility.ts
+================
+import { useCallback, useEffect, useState } from 'react';
+import type { AccessibilityFeatures, ColorGamut, ContrastPreference, Orientation, ScreenInfo } from '../types';
+
+const createDebounce = <T extends (...args: never[]) => void>(fn: T, delay: number) => {
+    let timerId: ReturnType<typeof setTimeout> | undefined;
+    const debounced = (...args: Parameters<T>) => {
+        if (timerId !== undefined) {
+            clearTimeout(timerId);
+        }
+        timerId = setTimeout(() => {
+            fn(...args);
+        }, delay);
+    };
+    debounced.cancel = () => {
+        if (timerId !== undefined) {
+            clearTimeout(timerId);
+            timerId = undefined;
+        }
+    };
+    return debounced;
+};
+
+const safeMatchMedia = (query: string): boolean => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+        return false;
+    }
+    try {
+        return Boolean(window.matchMedia(query)?.matches);
+    } catch {
+        return false;
+    }
+};
+
+const getContrastPreference = (): ContrastPreference => {
+    if (safeMatchMedia('(prefers-contrast: more)')) return 'more';
+    if (safeMatchMedia('(prefers-contrast: less)')) return 'less';
+    return null;
+};
+
+const getAccessibilityFeatures = (): AccessibilityFeatures => {
+    if (typeof window === 'undefined') {
+        return {
+            highContrast: false,
+            reducedMotion: false,
+            screenReader: false,
+            textSize: null,
+            contrastPreference: null,
+            colorBlindMode: null,
+            invertColors: false,
+            reducedTransparency: false,
+        };
+    }
+
+    const isLight = safeMatchMedia('(prefers-color-scheme: light)');
+    const isDark = safeMatchMedia('(prefers-color-scheme: dark)');
+
+    return {
+        highContrast: safeMatchMedia('(forced-colors: active)'),
+        reducedMotion: safeMatchMedia('(prefers-reduced-motion: reduce)'),
+        screenReader: Boolean('speechSynthesis' in window && window.speechSynthesis?.speaking),
+        textSize: document.documentElement
+            ? window.getComputedStyle(document.documentElement).getPropertyValue('font-size') || null
+            : null,
+        contrastPreference: getContrastPreference(),
+        colorBlindMode: isLight ? 'light' : isDark ? 'dark' : null,
+        invertColors: safeMatchMedia('(inverted-colors: inverted)'),
+        reducedTransparency: safeMatchMedia('(prefers-reduced-transparency: reduce)'),
+    };
+};
+
+const getInitialOrientation = (): Orientation => {
+    if (typeof window === 'undefined') return 'unknown';
+    try {
+        if (window.screen?.orientation && typeof window.screen.orientation.type === 'string') {
+            return window.screen.orientation.type.includes('portrait') ? 'portrait' : 'landscape';
+        }
+        return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
+    } catch {
+        return 'unknown';
+    }
+};
+
+const getInitialColorGamut = (): ColorGamut => {
+    if (typeof window === 'undefined') return 'unknown';
+    if (safeMatchMedia('(color-gamut: rec2020)')) return 'rec2020';
+    if (safeMatchMedia('(color-gamut: p3)')) return 'p3';
+    if (safeMatchMedia('(color-gamut: srgb)')) return 'srgb';
+    return 'unknown';
+};
+
+export const useScreenAndAccessibility = () => {
+    const isBrowser = typeof window !== 'undefined';
+
+    const [screenInfo, setScreenInfo] = useState<ScreenInfo>(() => ({
+        width: isBrowser ? window.innerWidth : 0,
+        height: isBrowser ? window.innerHeight : 0,
+        pixelRatio: isBrowser ? window.devicePixelRatio || 1 : 1,
+    }));
+
+    const [screenOrientation, setScreenOrientation] = useState<Orientation>(getInitialOrientation);
+    const [colorGamut, setColorGamut] = useState<ColorGamut>(getInitialColorGamut);
+    const [accessibilityFeatures, setAccessibilityFeatures] = useState<AccessibilityFeatures>(getAccessibilityFeatures);
+
+    const [darkModePreference, setDarkModePreference] = useState<boolean>(() =>
+        safeMatchMedia('(prefers-color-scheme: dark)')
+    );
+
+    const handleResize = useCallback(() => {
+        setScreenInfo({
+            width: window.innerWidth,
+            height: window.innerHeight,
+            pixelRatio: window.devicePixelRatio || 1,
+        });
+        setScreenOrientation(getInitialOrientation());
+        setColorGamut(getInitialColorGamut());
+    }, []);
+
+    const handleScreenOrientationChange = useCallback(() => {
+        setScreenOrientation(getInitialOrientation());
+    }, []);
+
+    useEffect(() => {
+        if (!isBrowser) return;
+
+        const debouncedResize = createDebounce(() => {
+            handleResize();
+            setAccessibilityFeatures(getAccessibilityFeatures());
+        }, 200);
+
+        window.addEventListener('resize', debouncedResize);
+        window.addEventListener('orientationchange', handleScreenOrientationChange);
+
+        const screenOrientationObj = window.screen?.orientation;
+        if (screenOrientationObj && typeof screenOrientationObj.addEventListener === 'function') {
+            screenOrientationObj.addEventListener('change', handleScreenOrientationChange);
+        }
+
+        const handleDarkModeChange = (event: MediaQueryListEvent) => {
+            setDarkModePreference(event.matches);
+            setAccessibilityFeatures(getAccessibilityFeatures());
+        };
+
+        const darkModeMediaQuery =
+            typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+        if (darkModeMediaQuery && typeof darkModeMediaQuery.addEventListener === 'function') {
+            darkModeMediaQuery.addEventListener('change', handleDarkModeChange);
+        }
+
+        return () => {
+            window.removeEventListener('resize', debouncedResize);
+            window.removeEventListener('orientationchange', handleScreenOrientationChange);
+
+            if (screenOrientationObj && typeof screenOrientationObj.removeEventListener === 'function') {
+                screenOrientationObj.removeEventListener('change', handleScreenOrientationChange);
+            }
+
+            if (darkModeMediaQuery && typeof darkModeMediaQuery.removeEventListener === 'function') {
+                darkModeMediaQuery.removeEventListener('change', handleDarkModeChange);
+            }
+
+            debouncedResize.cancel();
+        };
+    }, [handleResize, handleScreenOrientationChange, isBrowser]);
+
+    return {
+        screenInfo,
+        screenOrientation,
+        darkModePreference,
+        colorGamut,
+        accessibilityFeatures,
+    };
+};
+
+================
+File: src/lib/hooks/useSystemFeatures.ts
+================
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import type { FeatureSupport } from '../types';
+import { logger } from '../utils/logger';
+import { getCachedOrFetch } from '../utils/cache';
+import { inspectGraphicsCapabilities } from './useHardwareAndMedia';
+
+const hashFingerprint = (input: string): string => {
+    let h1 = 0xdeadbeef ^ input.length;
+    let h2 = 0x41c6ce57 ^ input.length;
+
+    for (let i = 0; i < input.length; i++) {
+        const ch = input.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+
+    const hex = (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+    return btoa(hex);
+};
+
+const checkStorageAvailable = (type: 'localStorage' | 'sessionStorage'): boolean => {
+    if (typeof window === 'undefined') return false;
+    try {
+        const storage = window[type];
+        if (!storage) return false;
+        const testKey = '__device_inspector_test__';
+        storage.setItem(testKey, testKey);
+        storage.removeItem(testKey);
+        return true;
+    } catch {
+        return false;
+    }
+};
+
+const computeFingerprint = (): string | null => {
+    if (typeof window === 'undefined' || typeof navigator === 'undefined') {
+        return null;
+    }
+    try {
+        const hasLocalStorage = checkStorageAvailable('localStorage');
+        let hasIndexedDB = false;
+        try {
+            hasIndexedDB = Boolean(window.indexedDB);
+        } catch {
+            hasIndexedDB = false;
+        }
+
+        const components = [
+            navigator.userAgent,
+            navigator.language,
+            new Date().getTimezoneOffset(),
+            hasIndexedDB,
+            hasLocalStorage,
+            Boolean('openDatabase' in window),
+            document.documentElement?.clientWidth ?? 0,
+            document.documentElement?.clientHeight ?? 0,
+            window.screen?.colorDepth ?? 24,
+        ];
+        return hashFingerprint(components.join('###'));
+    } catch (error) {
+        logger.error('Error generating device fingerprint', error);
+        return null;
+    }
+};
+
+const subscribeOnlineStatus = (callback: () => void) => {
+    window.addEventListener('online', callback);
+    window.addEventListener('offline', callback);
+    return () => {
+        window.removeEventListener('online', callback);
+        window.removeEventListener('offline', callback);
+    };
+};
+
+const getOnlineSnapshot = () => navigator.onLine;
+const getOnlineServerSnapshot = () => true;
+
+const subscribeLanguage = (callback: () => void) => {
+    window.addEventListener('languagechange', callback);
+    return () => window.removeEventListener('languagechange', callback);
+};
+
+const getLanguageSnapshot = () => navigator.language || 'en-US';
+const getLanguageServerSnapshot = () => 'en-US';
+
+export const useSystemFeatures = () => {
+    const isBrowser = typeof window !== 'undefined';
+
+    const onlineStatus = useSyncExternalStore(
+        subscribeOnlineStatus,
+        getOnlineSnapshot,
+        getOnlineServerSnapshot
+    );
+
+    const languagePreference = useSyncExternalStore(
+        subscribeLanguage,
+        getLanguageSnapshot,
+        getLanguageServerSnapshot
+    );
+
+    // Lazy state initializer avoids synchronous setState inside useEffect
+    const [deviceFingerprint] = useState<string | null>(computeFingerprint);
+
+    const [featureSupport, setFeatureSupport] = useState<FeatureSupport>({
+        webGL: false,
+        webGL2: false,
+        webWorkers: false,
+        localStorage: false,
+        sessionStorage: false,
+        geolocation: false,
+        webSockets: false,
+        webRTC: false,
+        touchEvents: false,
+        clipboard: false,
+        webP: false,
+        webAssembly: false,
+        indexedDB: false,
+        serviceWorker: false,
+    });
+
+    useEffect(() => {
+        if (!isBrowser) return;
+        let isMounted = true;
+
+        const detectFeatures = async () => {
+            const graphics = await getCachedOrFetch('graphics', inspectGraphicsCapabilities);
+            if (!isMounted) return;
+
+            let hasIndexedDB = false;
+            try {
+                hasIndexedDB = 'indexedDB' in window && Boolean(window.indexedDB);
+            } catch {
+                hasIndexedDB = false;
+            }
+
+            const supports: FeatureSupport = {
+                webGL: graphics?.webGL ?? false,
+                webGL2: graphics?.webGL2 ?? false,
+                webWorkers: typeof window.Worker !== 'undefined',
+                localStorage: checkStorageAvailable('localStorage'),
+                sessionStorage: checkStorageAvailable('sessionStorage'),
+                geolocation: 'geolocation' in navigator,
+                webSockets: 'WebSocket' in window,
+                webRTC: 'RTCPeerConnection' in window,
+                touchEvents: 'ontouchstart' in window || (navigator.maxTouchPoints ?? 0) > 0,
+                clipboard: typeof navigator.clipboard !== 'undefined',
+                webP: (() => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        if (canvas.getContext && canvas.getContext('2d')) {
+                            return canvas.toDataURL('image/webp').indexOf('data:image/webp') === 0;
+                        }
+                        return false;
+                    } catch {
+                        return false;
+                    }
+                })(),
+                webAssembly: typeof WebAssembly === 'object' && typeof WebAssembly.instantiate === 'function',
+                indexedDB: hasIndexedDB,
+                serviceWorker: 'serviceWorker' in navigator,
+            };
+
+            setFeatureSupport(supports);
+        };
+
+        void detectFeatures();
+
+        return () => {
+            isMounted = false;
+        };
+    }, [isBrowser]);
+
+    return { onlineStatus, languagePreference, deviceFingerprint, featureSupport };
+};
+
+================
+File: src/lib/index.test.tsx
+================
+import React from 'react';
+import { render, waitFor, act } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { DeviceInspectorProvider, useDeviceInspector, clearInspectorCache, logger } from './index';
+import type { DeviceInspectorContextState, ProviderProps } from './index';
+
+// Helper to test the hook inside a component
+function useHookInComponent(providerProps: Partial<ProviderProps> = {}) {
+    const results: { current: DeviceInspectorContextState | null } = { current: null };
+
+    function TestComponent() {
+        results.current = useDeviceInspector();
+        return null;
+    }
+
+    function Wrapper({ children }: { children: React.ReactNode }) {
+        return (
+            <DeviceInspectorProvider {...providerProps}>
+                {children}
+            </DeviceInspectorProvider>
+        );
+    }
+
+    const { rerender, unmount } = render(<TestComponent />, { wrapper: Wrapper });
+
+    return {
+        results,
+        rerender: () => rerender(<TestComponent />),
+        unmount,
+    };
+}
+
+describe('useDeviceInspector Hook & Production Safeguards', () => {
+    let originalInnerWidth: number;
+    let originalInnerHeight: number;
+    let originalOnLine: boolean;
+    let originalPlatform: string;
+    let originalMaxTouchPoints: number;
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        clearInspectorCache();
+        logger.setLevel('ERROR');
+
+        originalInnerWidth = window.innerWidth;
+        originalInnerHeight = window.innerHeight;
+        originalOnLine = navigator.onLine;
+        originalPlatform = navigator.platform;
+        originalMaxTouchPoints = navigator.maxTouchPoints;
+
+        Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 1024 });
+        Object.defineProperty(window, 'innerHeight', { writable: true, configurable: true, value: 768 });
+        Object.defineProperty(navigator, 'platform', { writable: true, configurable: true, value: 'Win32' });
+        Object.defineProperty(navigator, 'maxTouchPoints', { writable: true, configurable: true, value: 0 });
+
+        const defaultUA =
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36';
+        Object.defineProperty(navigator, 'userAgent', { writable: true, configurable: true, value: defaultUA });
+    });
+
+    afterEach(() => {
+        Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: originalInnerWidth });
+        Object.defineProperty(window, 'innerHeight', { writable: true, configurable: true, value: originalInnerHeight });
+        Object.defineProperty(navigator, 'onLine', { writable: true, configurable: true, value: originalOnLine });
+        Object.defineProperty(navigator, 'platform', { writable: true, configurable: true, value: originalPlatform });
+        Object.defineProperty(navigator, 'maxTouchPoints', {
+            writable: true,
+            configurable: true,
+            value: originalMaxTouchPoints,
+        });
+    });
+
+    it('should throw an error if used outside of provider', () => {
+        const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+        expect(() => {
+            function TestComponent() {
+                useDeviceInspector();
+                return null;
+            }
+            render(<TestComponent />);
+        }).toThrow('useDeviceInspector must be used within a DeviceInspectorProvider');
+
+        consoleSpy.mockRestore();
+    });
+
+    it('should provide initial browser info and desktop device type', async () => {
+        const { results } = useHookInComponent();
+
+        await waitFor(() => {
+            expect(results.current?.browserInfo).not.toBeNull();
+        });
+
+        expect(results.current?.browserInfo).toHaveProperty('name', 'Chrome');
+        expect(results.current?.browserInfo).toHaveProperty('os', 'Windows');
+        expect(results.current?.deviceType).toBe('desktop');
+    });
+
+    it('should detect device type as mobile when User Agent is iPhone', async () => {
+        Object.defineProperty(navigator, 'userAgent', {
+            configurable: true,
+            value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 13_2_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0.3 Mobile/15E148 Safari/604.1',
+        });
+
+        const { results } = useHookInComponent();
+
+        await waitFor(() => {
+            expect(results.current?.deviceType).toBe('mobile');
+            expect(results.current?.browserInfo?.os).toBe('iOS');
+        });
+    });
+
+    it('should detect iPadOS 13+ as tablet when MacIntel has multi-touch points', async () => {
+        Object.defineProperty(navigator, 'userAgent', {
+            configurable: true,
+            value: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Safari/605.1.15',
+        });
+        Object.defineProperty(navigator, 'platform', { configurable: true, value: 'MacIntel' });
+        Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, value: 5 });
+
+        const { results } = useHookInComponent();
+
+        await waitFor(() => {
+            expect(results.current?.deviceType).toBe('tablet');
+        });
+    });
+
+    it('should handle battery info and properly remove listeners on unmount', async () => {
+        const mockBattery = {
+            level: 0.75,
+            charging: true,
+            addEventListener: vi.fn(),
+            removeEventListener: vi.fn(),
+        };
+
+        Object.defineProperty(navigator, 'getBattery', {
+            configurable: true,
+            value: vi.fn().mockResolvedValue(mockBattery),
+        });
+
+        const { results, unmount } = useHookInComponent({ options: { batteryInfo: true } });
+
+        await waitFor(() => {
+            expect(results.current?.batteryInfo.level).toBe(0.75);
+            expect(results.current?.batteryInfo.charging).toBe(true);
+        });
+
+        expect(mockBattery.addEventListener).toHaveBeenCalledWith('levelchange', expect.any(Function));
+        expect(mockBattery.addEventListener).toHaveBeenCalledWith('chargingchange', expect.any(Function));
+
+        unmount();
+
+        expect(mockBattery.removeEventListener).toHaveBeenCalledWith('levelchange', expect.any(Function));
+        expect(mockBattery.removeEventListener).toHaveBeenCalledWith('chargingchange', expect.any(Function));
+    });
+
+    it('should handle location info when available and requested', async () => {
+        const mockPosition = {
+            coords: { latitude: 40.7128, longitude: -74.006, accuracy: 10 },
+        };
+
+        Object.defineProperty(navigator, 'geolocation', {
+            configurable: true,
+            value: {
+                getCurrentPosition: vi.fn((successCallback) => {
+                    successCallback(mockPosition);
+                }),
+            },
+        });
+
+        const { results } = useHookInComponent({ options: { locationInfo: true } });
+
+        await waitFor(() => {
+            expect(results.current?.locationInfo).toEqual({
+                latitude: 40.7128,
+                longitude: -74.006,
+                accuracy: 10,
+            });
+        });
+    });
+
+    it('should NOT pollute window.softwareRenderer when WebGL is unsupported', async () => {
+        const { results } = useHookInComponent();
+
+        await waitFor(() => {
+            expect(results.current?.featureSupport.webGL).toBe(false);
+        });
+
+        expect('softwareRenderer' in window).toBe(false);
+    });
+
+    it('should request iOS 13+ sensor permissions when requestSensorPermission is called', async () => {
+        const requestOrientationPermission = vi.fn().mockResolvedValue('granted');
+        const requestMotionPermission = vi.fn().mockResolvedValue('granted');
+
+        Object.defineProperty(window, 'DeviceOrientationEvent', {
+            configurable: true,
+            writable: true,
+            value: { requestPermission: requestOrientationPermission },
+        });
+        Object.defineProperty(window, 'DeviceMotionEvent', {
+            configurable: true,
+            writable: true,
+            value: { requestPermission: requestMotionPermission },
+        });
+
+        const { results } = useHookInComponent();
+
+        let granted = false;
+        await act(async () => {
+            granted = (await results.current?.requestSensorPermission()) ?? false;
+        });
+
+        expect(granted).toBe(true);
+        expect(requestOrientationPermission).toHaveBeenCalledTimes(1);
+        expect(requestMotionPermission).toHaveBeenCalledTimes(1);
+    });
+
+    it('should safely generate a fixed-length fingerprint with non-ASCII characters in User Agent', async () => {
+        Object.defineProperty(navigator, 'userAgent', {
+            configurable: true,
+            value: 'Mozilla/5.0 (Linux; Android 14; テスト端末 🚀) AppleWebKit/537.36',
+        });
+
+        const { results } = useHookInComponent();
+
+        await waitFor(() => {
+            expect(results.current?.deviceFingerprint).not.toBeNull();
+        });
+    });
+
+    it('should update logger level at runtime when logger.setLevel is called', () => {
+        expect(logger.setLevel('TRACE')).toBe(true);
+        expect(logger.getLevel()).toBe('TRACE');
+
+        expect(logger.setLevel('WARN')).toBe(true);
+        expect(logger.getLevel()).toBe('WARN');
+
+        expect(logger.setLevel('INVALID_LEVEL')).toBe(false);
+        expect(logger.getLevel()).toBe('WARN');
+    });
+
+    it('should detect network information when available', async () => {
+        Object.defineProperty(navigator, 'connection', {
+            configurable: true,
+            value: {
+                effectiveType: '4g',
+                downlink: 10,
+                rtt: 50,
+                saveData: false,
+                type: 'wifi',
+                downlinkMax: 25,
+                addEventListener: vi.fn(),
+                removeEventListener: vi.fn(),
+            },
+        });
+
+        const { results } = useHookInComponent();
+
+        await waitFor(() => {
+            expect(results.current?.networkInfo).toEqual({
+                effectiveType: '4g',
+                downlink: 10,
+                rtt: 50,
+                saveData: false,
+                type: 'wifi',
+                downlinkMax: 25,
+            });
+        });
+    });
+
+    it('should track analytics page views and increment via trackPageView', async () => {
+        const { results } = useHookInComponent();
+
+        await waitFor(() => {
+            expect(results.current?.analyticsData.pageViews).toBe(1);
+        });
+
+        act(() => {
+            results.current?.trackPageView();
+        });
+
+        expect(results.current?.analyticsData.pageViews).toBe(2);
+    });
+});
+
+================
+File: src/lib/index.tsx
+================
+/* eslint-disable react-refresh/only-export-components */
+import type { ReactNode } from 'react';
+import React, { createContext, useContext, useMemo } from 'react';
+import type { DeviceInspectorContextState, SensorOptions } from './types';
+
+// Import all atomic hooks
+import { useBrowserInfo } from './hooks/useBrowserInfo';
+import { useScreenAndAccessibility } from './hooks/useScreenAndAccessibility';
+import { useHardwareAndMedia } from './hooks/useHardwareAndMedia';
+import { useNetworkAndPerformance } from './hooks/useNetworkAndPerformance';
+import { useDeviceSensors } from './hooks/useDeviceSensors';
+import { useSystemFeatures } from './hooks/useSystemFeatures';
+
+// Re-export hooks, utilities, components, and types for direct consumption
+export {
+    useBrowserInfo,
+    useScreenAndAccessibility,
+    useHardwareAndMedia,
+    useNetworkAndPerformance,
+    useDeviceSensors,
+    useSystemFeatures,
+};
+export { ErrorBoundary } from './components/ErrorBoundary';
+export { clearInspectorCache } from './utils/cache';
+export { logger } from './utils/logger';
+export type * from './types';
+
+const DeviceInspectorContext = createContext<DeviceInspectorContextState | null>(null);
+
+export const useDeviceInspector = (): DeviceInspectorContextState => {
+    const context = useContext(DeviceInspectorContext);
+    if (!context) {
+        throw new Error('useDeviceInspector must be used within a DeviceInspectorProvider');
+    }
+    return context;
+};
+
+export interface ProviderProps {
+    children: ReactNode;
+    options?: SensorOptions;
+}
+
+const DEFAULT_OPTIONS: SensorOptions = {};
+
+export const DeviceInspectorProvider: React.FC<ProviderProps> = ({ children, options = DEFAULT_OPTIONS }) => {
+    const { browserInfo, deviceType } = useBrowserInfo();
+    const {
+        screenInfo,
+        screenOrientation,
+        darkModePreference,
+        colorGamut,
+        accessibilityFeatures,
+    } = useScreenAndAccessibility();
+    const {
+        hardwareCapabilities,
+        mediaCapabilities,
+        graphicsInfo,
+        fontAvailability,
+        vibrationSupport,
+        pushNotificationSupport,
+    } = useHardwareAndMedia();
+    const {
+        networkInfo,
+        performanceMetrics,
+        performanceData,
+        memoryUsage,
+        storageUsage,
+        cookieUsage,
+        analyticsData,
+        trackPageView,
+    } = useNetworkAndPerformance();
+
+    const {
+        batteryInfo,
+        locationInfo,
+        deviceOrientation,
+        deviceMotion,
+        requestSensorPermission,
+    } = useDeviceSensors(options);
+    const { onlineStatus, languagePreference, deviceFingerprint, featureSupport } = useSystemFeatures();
+
+    const value = useMemo<DeviceInspectorContextState>(
+        () => ({
+            browserInfo,
+            deviceType,
+            screenInfo,
+            hardwareCapabilities,
+            accessibilityFeatures,
+            darkModePreference,
+            colorGamut,
+            screenOrientation,
+            mediaCapabilities,
+            graphicsInfo,
+            fontAvailability,
+            vibrationSupport,
+            pushNotificationSupport,
+            networkInfo,
+            performanceMetrics,
+            performanceData,
+            memoryUsage,
+            storageUsage,
+            cookieUsage,
+            analyticsData,
+            batteryInfo,
+            locationInfo,
+            deviceOrientation,
+            deviceMotion,
+            onlineStatus,
+            languagePreference,
+            deviceFingerprint,
+            featureSupport,
+            trackPageView,
+            requestSensorPermission,
+        }),
+        [
+            browserInfo,
+            deviceType,
+            screenInfo,
+            hardwareCapabilities,
+            accessibilityFeatures,
+            darkModePreference,
+            colorGamut,
+            screenOrientation,
+            mediaCapabilities,
+            graphicsInfo,
+            fontAvailability,
+            vibrationSupport,
+            pushNotificationSupport,
+            networkInfo,
+            performanceMetrics,
+            performanceData,
+            memoryUsage,
+            storageUsage,
+            cookieUsage,
+            analyticsData,
+            batteryInfo,
+            locationInfo,
+            deviceOrientation,
+            deviceMotion,
+            onlineStatus,
+            languagePreference,
+            deviceFingerprint,
+            featureSupport,
+            trackPageView,
+            requestSensorPermission,
+        ]
+    );
+
+    return (
+        <DeviceInspectorContext.Provider value={value}>
+            {children}
+        </DeviceInspectorContext.Provider>
+    );
+};
+
+================
+File: src/lib/types.ts
+================
+export type DeviceType = 'mobile' | 'tablet' | 'desktop' | 'unknown';
+export type Orientation = 'portrait' | 'landscape' | 'unknown';
+export type ColorGamut = 'srgb' | 'p3' | 'rec2020' | 'unknown';
+export type ContrastPreference = 'more' | 'less' | null;
+export type ColorBlindMode = 'light' | 'dark' | null;
+
+export interface SensorOptions {
+    batteryInfo?: boolean;
+    locationInfo?: boolean;
+    orientationInfo?: boolean;
+    motionInfo?: boolean;
+}
+
+export interface BrowserInfo {
+    name: string;
+    version: string;
+    os: string;
+    osVersion: string;
+    engine: string;
+    language: string;
+    cookieEnabled: boolean;
+    doNotTrack: boolean;
+    vendor: string;
+}
+
+export interface ScreenInfo {
+    width: number;
+    height: number;
+    pixelRatio: number;
+}
+
+export interface NetworkInfo {
+    effectiveType?: string;
+    downlink?: number;
+    rtt?: number;
+    saveData?: boolean;
+    type?: string;
+    downlinkMax?: number;
+}
+
+export interface AccessibilityFeatures {
+    highContrast: boolean;
+    reducedMotion: boolean;
+    screenReader: boolean;
+    textSize: string | null;
+    contrastPreference: ContrastPreference;
+    colorBlindMode: ColorBlindMode;
+    invertColors: boolean;
+    reducedTransparency: boolean;
+}
+
+export interface HardwareCapabilities {
+    camera: 'unknown' | 'available' | 'not-detected' | 'api-not-supported' | 'error';
+    microphone: 'unknown' | 'available' | 'not-detected' | 'api-not-supported' | 'error';
+    speaker: 'unknown' | 'available' | 'not-detected' | 'api-not-supported' | 'error';
+    bluetooth: 'api-supported' | 'api-not-supported' | 'error' | 'unknown';
+    usb: 'api-supported' | 'api-not-supported' | 'error' | 'unknown';
+    nfc: 'api-supported' | 'api-not-supported' | 'error' | 'unknown';
+}
+
+export interface MediaCapabilities {
+    videoCodecs: Array<{ codec: string; support: string }>;
+    audioCodecs: Array<{ codec: string; support: string }>;
+}
+
+export interface GraphicsInfo {
+    renderer: string | null;
+    vendor: string | null;
+    webGLVersion: string | null;
+    maxTextureSize: number | null;
+}
+
+export interface FontAvailability {
+    standard: string[];
+    system: string[];
+    web: string[];
+}
+
+export interface PerformanceMetrics {
+    loadTime?: number;
+    domContentLoaded?: number;
+    firstPaint?: number;
+    firstContentfulPaint?: number;
+    ttfb?: number;
+    domInteractive?: number;
+    domComplete?: number;
+}
+
+export interface MemoryUsage {
+    jsHeapSizeLimit: number;
+    totalJSHeapSize: number;
+    usedJSHeapSize: number;
+}
+
+export interface StorageUsage {
+    localStorage: number;
+    sessionStorage: number;
+}
+
+export interface CookieUsage {
+    count: number;
+    size: number;
+}
+
+export interface AnalyticsData {
+    pageViews: number;
+}
+
+export interface BatteryInfo {
+    level: number | null;
+    charging: boolean | null;
+}
+
+export interface LocationInfo {
+    latitude: number | null;
+    longitude: number | null;
+    accuracy: number | null;
+}
+
+export interface DeviceOrientation {
+    alpha: number | null;
+    beta: number | null;
+    gamma: number | null;
+}
+
+export interface DeviceMotion {
+    x: number | null;
+    y: number | null;
+    z: number | null;
+    interval: number | null;
+    acceleration: { x: number | null; y: number | null; z: number | null } | null;
+    rotationRate: { alpha: number | null; beta: number | null; gamma: number | null } | null;
+}
+
+export interface FeatureSupport {
+    webGL: boolean;
+    webGL2: boolean;
+    webWorkers: boolean;
+    localStorage: boolean;
+    sessionStorage: boolean;
+    geolocation: boolean;
+    webSockets: boolean;
+    webRTC: boolean;
+    touchEvents: boolean;
+    clipboard: boolean;
+    webP: boolean;
+    webAssembly: boolean;
+    indexedDB: boolean;
+    serviceWorker: boolean;
+}
+
+export interface DeviceInspectorContextState {
+    browserInfo: BrowserInfo | null;
+    deviceType: DeviceType;
+    screenInfo: ScreenInfo;
+    networkInfo: NetworkInfo | null;
+    hardwareCapabilities: HardwareCapabilities;
+    accessibilityFeatures: AccessibilityFeatures;
+    darkModePreference: boolean;
+    colorGamut: ColorGamut;
+    screenOrientation: Orientation;
+    mediaCapabilities: MediaCapabilities;
+    graphicsInfo: GraphicsInfo;
+    fontAvailability: FontAvailability;
+    vibrationSupport: boolean;
+    pushNotificationSupport: boolean;
+    performanceMetrics: PerformanceMetrics | null;
+    performanceData: Record<string, number>;
+    memoryUsage: MemoryUsage | null;
+    storageUsage: StorageUsage | null;
+    cookieUsage: CookieUsage | null;
+    analyticsData: AnalyticsData;
+    batteryInfo: BatteryInfo;
+    locationInfo: LocationInfo;
+    deviceOrientation: DeviceOrientation;
+    deviceMotion: DeviceMotion;
+    onlineStatus: boolean;
+    languagePreference: string;
+    deviceFingerprint: string | null;
+    featureSupport: FeatureSupport;
+    trackPageView: () => void;
+    requestSensorPermission: () => Promise<boolean>;
+}
+
+================
+File: src/lib/utils/cache.ts
+================
+import { logger } from './logger';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const globalCache = new Map<string, any>();
+
+/**
+ * Retrieves a value from the cache or executes the fetcher function.
+ * Caches promises so concurrent calls wait for the same resolution.
+ */
+export const getCachedOrFetch = async <T>(key: string, fetchFn: () => Promise<T> | T): Promise<T | null> => {
+    if (globalCache.has(key)) {
+        return globalCache.get(key);
+    }
+
+    try {
+        const resultPromise = Promise.resolve().then(() => fetchFn());
+        // Set the cache immediately to prevent concurrent race conditions
+        globalCache.set(key, resultPromise);
+        const resolved = await resultPromise;
+        globalCache.set(key, resolved);
+        return resolved;
+    } catch (error) {
+        logger.error(`Error fetching cached value for ${key}:`, error);
+        globalCache.delete(key);
+        return null;
+    }
+};
+
+/**
+ * Clears a specific cache key or the entire cache.
+ */
+export const clearInspectorCache = (key?: string): void => {
+    if (key) {
+        globalCache.delete(key);
+    } else {
+        globalCache.clear();
+    }
+};
+
+================
+File: src/lib/utils/logger.ts
+================
+const logLevels: Record<string, number> = {
+    ERROR: 0,
+    WARN: 1,
+    INFO: 2,
+    DEBUG: 3,
+    TRACE: 4,
+};
+
+let currentLogLevel = (() => {
+    if (typeof localStorage !== 'undefined') {
+        try {
+            const storedLevel = localStorage.getItem('deviceInspector_logLevel');
+            if (storedLevel && logLevels[storedLevel] !== undefined) {
+                return logLevels[storedLevel];
+            }
+        } catch {
+            // Accessing localStorage may fail in restricted environments
+        }
+    }
+    // Default based on Vite's environment variables
+    return import.meta.env?.PROD ? logLevels.ERROR : logLevels.DEBUG;
+})();
+
+const formatLog = (level: string, args: unknown[]): unknown[] => {
+    const timestamp = new Date().toISOString();
+    return [`[DeviceInspector][${level}][${timestamp}]`, ...args];
+};
+
+export const logger = {
+    error: (...args: unknown[]) => {
+        if (currentLogLevel >= logLevels.ERROR) console.error(...formatLog('ERROR', args));
+    },
+    warn: (...args: unknown[]) => {
+        if (currentLogLevel >= logLevels.WARN) console.warn(...formatLog('WARN', args));
+    },
+    info: (...args: unknown[]) => {
+        if (currentLogLevel >= logLevels.INFO) console.info(...formatLog('INFO', args));
+    },
+    debug: (...args: unknown[]) => {
+        if (currentLogLevel >= logLevels.DEBUG) console.debug(...formatLog('DEBUG', args));
+    },
+    trace: (...args: unknown[]) => {
+        if (currentLogLevel >= logLevels.TRACE) console.log(...formatLog('TRACE', args));
+    },
+
+    setLevel: (level: string): boolean => {
+        const normalized = level.toUpperCase();
+        if (logLevels[normalized] !== undefined) {
+            currentLogLevel = logLevels[normalized];
+            try {
+                if (typeof localStorage !== 'undefined') {
+                    localStorage.setItem('deviceInspector_logLevel', normalized);
+                }
+            } catch {
+                // Ignore localStorage errors
+            }
+            return true;
+        }
+        return false;
+    },
+
+    getLevel: (): string => {
+        return Object.keys(logLevels).find(key => logLevels[key] === currentLogLevel) || 'UNKNOWN';
+    }
+};
+
+================
+File: src/main.tsx
+================
+import {StrictMode} from 'react'
+import {createRoot} from 'react-dom/client'
+import './index.css'
+import App from './App.tsx'
+
+createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+        <App/>
+    </StrictMode>,
+)
+
+================
+File: src/setupTests.ts
+================
+import '@testing-library/jest-dom';
+import { vi } from 'vitest';
+
+// 1. Mock matchMedia for dark mode and accessibility feature detection
+Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn().mockImplementation(query => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+    })),
+});
+
+// 2. Mock Canvas APIs to prevent JSDOM crashes
+// This allows our WebGL, Graphics, and WebP detection logic to fail gracefully
+HTMLCanvasElement.prototype.getContext = vi.fn(() => {
+    return {
+        getExtension: vi.fn((name: string) => {
+            if (name === 'WEBGL_lose_context') {
+                return { loseContext: vi.fn() };
+            }
+            return null;
+        }),
+        getParameter: vi.fn(() => null),
+    } as unknown as RenderingContext;
+}) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+
+// Mock toDataURL used by WebP feature detection
+HTMLCanvasElement.prototype.toDataURL = vi.fn(() => '') as unknown as typeof HTMLCanvasElement.prototype.toDataURL;
+
+================
+File: tsconfig.app.json
+================
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "target": "es2023",
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "esnext",
+    "types": [
+      "vite/client",
+      "vitest/globals"
+    ],
+    "skipLibCheck": true,
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": [
+    "src"
+  ]
+}
+
+================
+File: tsconfig.json
+================
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.node.json"
+    }
+  ]
+}
+
+================
+File: tsconfig.node.json
+================
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "target": "es2023",
+    "lib": [
+      "ES2023"
+    ],
+    "module": "esnext",
+    "types": [
+      "node"
+    ],
+    "skipLibCheck": true,
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": [
+    "vite.config.ts"
+  ]
+}
+
+================
+File: vite.config.ts
+================
+/// <reference types="vitest" />
+import { defineConfig } from 'vitest/config';
+import react from '@vitejs/plugin-react';
+import dts from 'vite-plugin-dts';
+import { resolve } from 'path';
+
+export default defineConfig({
+    plugins: [
+        react(),
+        dts({ include: ['src/lib'] })
+    ],
+    test: {
+        globals: true,
+        environment: 'jsdom',
+        setupFiles: ['./src/setupTests.ts'],
+        include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    },
+    build: {
+        copyPublicDir: false,
+        lib: {
+            entry: {
+                index: resolve(__dirname, 'src/lib/index.tsx'),
+                hooks: resolve(__dirname, 'src/lib/hooks/index.ts'),
+            },
+            name: 'ReactDeviceInspector',
+            formats: ['es', 'cjs'],
+            fileName: (format: string, entryName: string) =>
+                `${entryName}.${format === 'es' ? 'mjs' : 'cjs'}`,
+        },
+        rollupOptions: {
+            external: ['react', 'react-dom', 'react/jsx-runtime', 'ua-parser-js'],
+            output: {
+                globals: {
+                    react: 'React',
+                    'react-dom': 'ReactDOM',
+                },
+            },
+        },
+    },
+});
+
+
+
+================================================================
+End of Codebase
+================================================================

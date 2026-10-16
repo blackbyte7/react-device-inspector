@@ -1,7 +1,5 @@
 # React Device Inspector
 
-![NPM Version](https://img.shields.io/npm/v/react-device-inspector)
-![License](https://img.shields.io/npm/l/react-device-inspector)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue)
 
 React Device Inspector is a highly optimized, strictly-typed React hook that empowers developers with detailed insights
@@ -24,10 +22,10 @@ Wrap your application in the `DeviceInspectorProvider` and consume the data usin
 
 ```tsx
 import React from 'react';
-import {DeviceInspectorProvider, useDeviceInspector} from 'react-device-inspector';
+import { DeviceInspectorProvider, useDeviceInspector } from 'react-device-inspector';
 
 const Dashboard = () => {
-    const {browserInfo, deviceType, onlineStatus} = useDeviceInspector();
+    const { browserInfo, deviceType, onlineStatus } = useDeviceInspector();
 
     return (
         <div>
@@ -58,50 +56,50 @@ Calling `useDeviceInspector()` returns a comprehensive state object containing t
 ### 1. Core Browser & Device Information
 
 * **`browserInfo`**:
-    * `name`: Browser name (e.g., "Chrome", "Firefox", "Safari").
-    * `version`: Browser version.
-    * `os`: Operating system (e.g., "Windows", "MacOS", "iOS", "Android").
-    * `osVersion`: Operating system version.
-    * `engine`: Browser engine (e.g., "Blink", "Gecko", "WebKit").
-    * `language`: User's preferred language (e.g., "en-US").
-    * `cookieEnabled`: Boolean indicating if cookies are enabled.
-    * `doNotTrack`: Boolean indicating if "Do Not Track" is enabled.
-    * `vendor`: Browser vendor.
+  * `name`: Browser name (e.g., "Chrome", "Firefox", "Safari").
+  * `version`: Browser version.
+  * `os`: Operating system (e.g., "Windows", "MacOS", "iOS", "Android").
+  * `osVersion`: Operating system version.
+  * `engine`: Browser engine (e.g., "Blink", "Gecko", "WebKit").
+  * `language`: User's preferred language (e.g., "en-US").
+  * `cookieEnabled`: Boolean indicating if cookies are enabled.
+  * `doNotTrack`: Boolean indicating if "Do Not Track" is enabled.
+  * `vendor`: Browser vendor.
 * **`deviceType`**: Detects the user's device form factor: `'mobile'`, `'tablet'`, `'desktop'`, or `'unknown'`.
 
 ### 2. Screen & Accessibility
 
 * **`screenInfo`**:
-    * `width`: Screen width in pixels.
-    * `height`: Screen height in pixels.
-    * `pixelRatio`: Device pixel ratio (e.g., 2 for Retina displays).
+  * `width`: Screen width in pixels.
+  * `height`: Screen height in pixels.
+  * `pixelRatio`: Device pixel ratio (e.g., 2 for Retina displays).
 * **`screenOrientation`**: Current orientation (`'portrait'`, `'landscape'`, `'unknown'`).
 * **`colorGamut`**: Detected color gamut (`'srgb'`, `'p3'`, `'rec2020'`, `'unknown'`).
 * **`darkModePreference`**: Boolean indicating if the user prefers dark mode.
 * **`accessibilityFeatures`**:
-    * `highContrast`: Boolean indicating if high contrast mode is active.
-    * `reducedMotion`: Boolean indicating if reduced motion is preferred.
-    * `screenReader`: Boolean indicating if a screen reader is likely in use.
-    * `textSize`: The computed font size of the document element.
-    * `contrastPreference`: User's contrast preference (`'more'`, `'less'`, `null`).
-    * `colorBlindMode`: Detected color scheme preference (`'light'`, `'dark'`, `null`).
-    * `invertColors`: Boolean indicating if colors are inverted.
-    * `reducedTransparency`: Boolean indicating if reduced transparency is preferred.
+  * `highContrast`: Boolean indicating if high contrast mode is active.
+  * `reducedMotion`: Boolean indicating if reduced motion is preferred.
+  * `screenReader`: Boolean indicating if speech synthesis is active.
+  * `textSize`: The computed font size of the document element.
+  * `contrastPreference`: User's contrast preference (`'more'`, `'less'`, `null`).
+  * `colorBlindMode`: Detected color scheme preference (`'light'`, `'dark'`, `null`).
+  * `invertColors`: Boolean indicating if colors are inverted.
+  * `reducedTransparency`: Boolean indicating if reduced transparency is preferred.
 
 ### 3. Hardware & Media Capabilities
 
 * **`hardwareCapabilities`**: Availability status (`'available'`, `'not-detected'`, `'api-not-supported'`, `'error'`)
   for:
-    * `camera`, `microphone`, `speaker`
-    * `bluetooth`, `usb`, `nfc`
+  * `camera`, `microphone`, `speaker`
+  * `bluetooth`, `usb`, `nfc`
 * **`graphicsInfo`**:
-    * `renderer`: Graphics renderer (e.g., "ANGLE (NVIDIA GeForce RTX 3080)").
-    * `vendor`: Graphics vendor.
-    * `webGLVersion`: WebGL version ("1.0" or "2.0").
-    * `maxTextureSize`: Maximum texture size supported by WebGL.
+  * `renderer`: Graphics renderer (e.g., "ANGLE (NVIDIA GeForce RTX 3080)").
+  * `vendor`: Graphics vendor.
+  * `webGLVersion`: WebGL version ("1.0" or "2.0").
+  * `maxTextureSize`: Maximum texture size supported by WebGL.
 * **`mediaCapabilities`**:
-    * `videoCodecs`: Array of supported video codecs (e.g., `[{ codec: 'h264', support: 'full' }]`).
-    * `audioCodecs`: Array of supported audio codecs.
+  * `videoCodecs`: Array of supported video codecs (e.g., `[{ codec: 'h264', support: 'full' }]`).
+  * `audioCodecs`: Array of supported audio codecs.
 * **`fontAvailability`**: Lists of detected fonts available on the user's system categorized by `standard`, `system`,
   and `web`.
 * **`vibrationSupport`**: Boolean indicating if the Vibration API is supported.
@@ -110,52 +108,48 @@ Calling `useDeviceInspector()` returns a comprehensive state object containing t
 ### 4. Network & Performance
 
 * **`networkInfo`**:
-    * `effectiveType`: Effective connection type (e.g., "4g").
-    * `downlink`: Estimated download speed in Mbps.
-    * `rtt`: Estimated round-trip time in ms.
-    * `saveData`: Boolean indicating if data saving is enabled.
+  * `effectiveType`: Effective connection type (e.g., "4g").
+  * `downlink`: Estimated download speed in Mbps.
+  * `rtt`: Estimated round-trip time in ms.
+  * `saveData`: Boolean indicating if data saving is enabled.
 * **`performanceMetrics`**: Navigation timing metrics in milliseconds:
-    * `loadTime`, `domContentLoaded`, `firstPaint`, `firstContentfulPaint`, `ttfb` (Time to First Byte),
-      `domInteractive`, `domComplete`.
+  * `loadTime`, `domContentLoaded`, `firstPaint`, `firstContentfulPaint`, `ttfb` (Time to First Byte),
+    `domInteractive`, `domComplete`.
 * **`memoryUsage`**:
-    * `jsHeapSizeLimit`, `totalJSHeapSize`, `usedJSHeapSize` (in bytes).
-* **`storageUsage`**: Size of `localStorage` and `sessionStorage` in bytes.
+  * `jsHeapSizeLimit`, `totalJSHeapSize`, `usedJSHeapSize` (in bytes).
+* **`storageUsage`**: Size of `localStorage` and `sessionStorage` in characters/bytes.
 * **`cookieUsage`**: Total `count` and `size` (in bytes) of active cookies.
 
 ### 5. Device Sensors (Requires Configuration Opt-In)
 
 * **`batteryInfo`**:
-    * `level`: Battery level (0.0 to 1.0).
-    * `charging`: Boolean indicating if the battery is currently charging.
+  * `level`: Battery level (0.0 to 1.0).
+  * `charging`: Boolean indicating if the battery is currently charging.
 * **`locationInfo`**:
-    * `latitude`, `longitude`, `accuracy` (in meters).
+  * `latitude`, `longitude`, `accuracy` (in meters).
 * **`deviceOrientation`**: Gyroscope data (`alpha`, `beta`, `gamma` in degrees).
 * **`deviceMotion`**: Accelerometer data (`x`, `y`, `z`, `interval`, `acceleration`, `rotationRate`).
+* **`requestSensorPermission`**: Async helper to request iOS 13+ motion/orientation permissions on user interaction.
 
 ### 6. System Features & Fingerprinting
 
 * **`onlineStatus`**: Real-time boolean indicating network connectivity.
 * **`languagePreference`**: Real-time tracking of the user's system language.
-* **`deviceFingerprint`**: A unique, base64 encoded hash generated from browser characteristics.
+* **`deviceFingerprint`**: A unique, Base64-encoded hash generated from browser characteristics.
 * **`featureSupport`**: Boolean flags indicating support for:
-    * `webGL`, `webGL2`, `webWorkers`, `localStorage`, `sessionStorage`, `geolocation`, `webSockets`, `webRTC`,
-      `touchEvents`, `clipboard`, `webP`, `webAssembly`, `indexedDB`, `serviceWorker`.
+  * `webGL`, `webGL2`, `webWorkers`, `localStorage`, `sessionStorage`, `geolocation`, `webSockets`, `webRTC`,
+    `touchEvents`, `clipboard`, `webP`, `webAssembly`, `indexedDB`, `serviceWorker`.
 
 ## Configuration
 
 The `DeviceInspectorProvider` accepts an optional `options` object to enable features that actively poll the system or
 require explicit user permission prompts.
 
-```tsx
-<DeviceInspectorProvider
-    options={{
-        batteryInfo: true,   // Enables polling the navigator.getBattery() API
-        locationInfo: true   // Prompts the user for Geolocation access
-    }}
->
+tsx
+<DeviceInspectorProvider (accelerometer) (gyroscope) // API DeviceMotion DeviceOrientation Enables Geolocation Prompts access batteryInfo: for listeners locationInfo: motionInfo: navigator.getBattery() options="{{" orientationInfo: polling the true, user }}>
     <App/>
 </DeviceInspectorProvider>
-```
+
 
 ## Modular Architecture (Advanced)
 

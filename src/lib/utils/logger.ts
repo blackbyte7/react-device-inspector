@@ -6,7 +6,7 @@ const logLevels: Record<string, number> = {
     TRACE: 4,
 };
 
-const currentLogLevel = (() => {
+let currentLogLevel = (() => {
     if (typeof localStorage !== 'undefined') {
         try {
             const storedLevel = localStorage.getItem('deviceInspector_logLevel');
@@ -14,7 +14,7 @@ const currentLogLevel = (() => {
                 return logLevels[storedLevel];
             }
         } catch {
-            // Accessing localStorage may fail
+            // Accessing localStorage may fail in restricted environments
         }
     }
     // Default based on Vite's environment variables
@@ -44,9 +44,13 @@ export const logger = {
     },
 
     setLevel: (level: string): boolean => {
-        if (logLevels[level] !== undefined) {
+        const normalized = level.toUpperCase();
+        if (logLevels[normalized] !== undefined) {
+            currentLogLevel = logLevels[normalized];
             try {
-                localStorage.setItem('deviceInspector_logLevel', level);
+                if (typeof localStorage !== 'undefined') {
+                    localStorage.setItem('deviceInspector_logLevel', normalized);
+                }
             } catch {
                 // Ignore localStorage errors
             }
