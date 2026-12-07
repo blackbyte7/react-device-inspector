@@ -5,7 +5,7 @@ import { DeviceInspectorProvider, useDeviceInspector, clearInspectorCache, logge
 import type { DeviceInspectorContextState, ProviderProps } from './index';
 
 // Helper to test the hook inside a component
-function useHookInComponent(providerProps: Partial<ProviderProps> = {}) {
+function renderInspector(providerProps: Partial<ProviderProps> = {}) {
     const results: { current: DeviceInspectorContextState | null } = { current: null };
 
     function TestComponent() {
@@ -85,7 +85,7 @@ describe('useDeviceInspector Hook & Production Safeguards', () => {
     });
 
     it('should provide initial browser info and desktop device type', async () => {
-        const { results } = useHookInComponent();
+        const { results } = renderInspector();
 
         await waitFor(() => {
             expect(results.current?.browserInfo).not.toBeNull();
@@ -102,7 +102,7 @@ describe('useDeviceInspector Hook & Production Safeguards', () => {
             value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 13_2_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0.3 Mobile/15E148 Safari/604.1',
         });
 
-        const { results } = useHookInComponent();
+        const { results } = renderInspector();
 
         await waitFor(() => {
             expect(results.current?.deviceType).toBe('mobile');
@@ -118,7 +118,7 @@ describe('useDeviceInspector Hook & Production Safeguards', () => {
         Object.defineProperty(navigator, 'platform', { configurable: true, value: 'MacIntel' });
         Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, value: 5 });
 
-        const { results } = useHookInComponent();
+        const { results } = renderInspector();
 
         await waitFor(() => {
             expect(results.current?.deviceType).toBe('tablet');
@@ -138,7 +138,7 @@ describe('useDeviceInspector Hook & Production Safeguards', () => {
             value: vi.fn().mockResolvedValue(mockBattery),
         });
 
-        const { results, unmount } = useHookInComponent({ options: { batteryInfo: true } });
+        const { results, unmount } = renderInspector({ options: { batteryInfo: true } });
 
         await waitFor(() => {
             expect(results.current?.batteryInfo.level).toBe(0.75);
@@ -168,7 +168,7 @@ describe('useDeviceInspector Hook & Production Safeguards', () => {
             },
         });
 
-        const { results } = useHookInComponent({ options: { locationInfo: true } });
+        const { results } = renderInspector({ options: { locationInfo: true } });
 
         await waitFor(() => {
             expect(results.current?.locationInfo).toEqual({
@@ -180,7 +180,7 @@ describe('useDeviceInspector Hook & Production Safeguards', () => {
     });
 
     it('should NOT pollute window.softwareRenderer when WebGL is unsupported', async () => {
-        const { results } = useHookInComponent();
+        const { results } = renderInspector();
 
         await waitFor(() => {
             expect(results.current?.featureSupport.webGL).toBe(false);
@@ -204,7 +204,7 @@ describe('useDeviceInspector Hook & Production Safeguards', () => {
             value: { requestPermission: requestMotionPermission },
         });
 
-        const { results } = useHookInComponent();
+        const { results } = renderInspector();
 
         let granted = false;
         await act(async () => {
@@ -222,7 +222,7 @@ describe('useDeviceInspector Hook & Production Safeguards', () => {
             value: 'Mozilla/5.0 (Linux; Android 14; テスト端末 🚀) AppleWebKit/537.36',
         });
 
-        const { results } = useHookInComponent();
+        const { results } = renderInspector();
 
         await waitFor(() => {
             expect(results.current?.deviceFingerprint).not.toBeNull();
@@ -255,7 +255,7 @@ describe('useDeviceInspector Hook & Production Safeguards', () => {
             },
         });
 
-        const { results } = useHookInComponent();
+        const { results } = renderInspector();
 
         await waitFor(() => {
             expect(results.current?.networkInfo).toEqual({
@@ -270,7 +270,7 @@ describe('useDeviceInspector Hook & Production Safeguards', () => {
     });
 
     it('should track analytics page views and increment via trackPageView', async () => {
-        const { results } = useHookInComponent();
+        const { results } = renderInspector();
 
         await waitFor(() => {
             expect(results.current?.analyticsData.pageViews).toBe(1);

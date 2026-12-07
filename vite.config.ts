@@ -7,7 +7,11 @@ import { resolve } from 'path';
 export default defineConfig({
     plugins: [
         react(),
-        dts({ include: ['src/lib'] })
+        dts({
+            tsconfigPath: './tsconfig.app.json',
+            include: ['src/lib'],
+            exclude: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+        })
     ],
     test: {
         globals: true,
